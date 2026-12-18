@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#F9F9FF">
+<title>CloudNestYE · 传输记录</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{
+--md-primary:#485E8E;--md-on-primary:#FFFFFF;--md-primary-container:#D8E2FF;--md-on-primary-container:#001A41;
+--md-surface:#F9F9FF;--md-surface-container:#EDEEF7;--md-surface-container-high:#E2E3EC;
+--md-on-surface:#1A1B21;--md-on-surface-variant:#44464F;--md-outline:#757780;--md-outline-variant:#C5C6D0;
+--md-error:#B3261E;--md-error-container:#F9DEDC;--md-on-error-container:#410E0B;
+--radius-xs:8px;--radius-sm:12px;--radius-md:16px;--radius-lg:28px;
+}
+html.dark-mode{
+--md-primary:#B6C5EE;--md-on-primary:#0A1B33;--md-primary-container:#2F4470;--md-on-primary-container:#D8E2FF;
+--md-surface:#121318;--md-surface-container:#1C1D24;--md-surface-container-high:#26272F;
+--md-on-surface:#E4E5EC;--md-on-surface-variant:#B9BBC6;--md-outline:#8E909A;--md-outline-variant:#3A3C45;
+--md-error:#F2B8B5;--md-error-container:#8C1D18;--md-on-error-container:#F9DEDC;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{height:100%;overscroll-behavior:none;touch-action:pan-y}
+body{font-family:"Roboto","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--md-surface);color:var(--md-on-surface);padding-top:env(safe-area-inset-top);overflow:hidden;transition:background .3s,color .3s}
+.page{position:fixed;inset:0;padding:12px 14px 24px;display:flex;flex-direction:column;gap:10px;overflow:hidden;z-index:10}
+.sub-head{display:flex;align-items:center;gap:10px;flex:none;min-height:44px}
+.sub-head h2{flex:1;text-align:center;font-size:1.08rem;font-weight:600;color:var(--md-on-surface)}
+.sub-head .side{width:40px;flex:none;display:flex;justify-content:flex-end}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:none;background:transparent;color:var(--md-on-surface-variant);display:grid;place-items:center;font-size:1.05rem;cursor:pointer;transition:background .15s}
+.icon-btn:active{background:var(--md-surface-container-high)}
+.tabs{display:flex;gap:8px;background:var(--md-surface-container);border:none;border-radius:var(--radius-lg);padding:4px;flex:none}
+.tabs button{flex:1;border:none;background:transparent;color:var(--md-on-surface-variant);padding:10px;border-radius:var(--radius-sm);font-size:.84rem;font-weight:600;cursor:pointer;transition:.2s;font-family:inherit}
+.tabs button.active{background:var(--md-primary);color:var(--md-on-primary)}
+.search-bar{display:flex;align-items:center;background:var(--md-surface-container-high);border:1.5px solid var(--md-primary);border-radius:var(--radius-lg);padding:0 12px;height:44px;flex:none}
+.search-bar i{color:var(--md-primary);font-size:.95rem}
+.search-bar input{flex:1;border:none;background:transparent;padding:0 8px;font-size:.9rem;color:var(--md-on-surface);outline:none;height:100%;font-family:inherit}
+.search-bar input::placeholder{color:var(--md-on-surface-variant);opacity:.7}
+.list-wrap{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:20px;overscroll-behavior:contain}
+.file-list{display:flex;flex-direction:column;gap:8px}
+.file-item{background:var(--md-surface-container);border:none;border-radius:var(--radius-sm);padding:12px 14px;display:flex;align-items:center;gap:12px;transition:background .15s}
+.file-item:active{background:var(--md-surface-container-high)}
+.file-item .fi{width:44px;height:44px;border-radius:var(--radius-sm);background:var(--md-primary-container);display:grid;place-items:center;flex:none;overflow:hidden}
+.file-item .fi img{width:80%;height:80%;object-fit:contain}
+.file-item .fi i{color:var(--md-on-primary-container);font-size:1.1rem}
+.file-item .fm{flex:1;min-width:0}
+.file-item .fm b{display:block;font-size:.88rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--md-on-surface)}
+.file-item .fm span{font-size:.72rem;color:var(--md-on-surface-variant);display:block;margin-top:2px}
+.file-item .fa{display:flex;gap:2px}
+.file-item .fa button{width:36px;height:36px;border-radius:50%;border:none;background:transparent;color:var(--md-primary);font-size:.85rem;display:grid;place-items:center;cursor:pointer;transition:.15s}
+.file-item .fa button:active{background:var(--md-surface-container-high)}
+.file-item .fa button.danger{color:var(--md-error)}
+.file-item .fa button img{height:16px;object-fit:contain}
+.empty{text-align:center;padding:50px 20px;color:var(--md-on-surface-variant);font-size:.86rem}
+.empty i{font-size:2.4rem;color:var(--md-outline-variant);display:block;margin-bottom:12px}
+.toast-wrap{position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:99}
+.toast{background:#2B2F3A;color:#F5F6FA;font-size:.8rem;font-weight:500;padding:10px 18px;border-radius:var(--radius-xs);max-width:86vw;text-align:center;animation:toastIn .22s ease,toastOut .25s ease 2.2s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(6px)}}
+.rename-modal{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+.rename-modal.show{display:flex}
+.rename-box{background:var(--md-surface-container-high);border-radius:var(--radius-lg);padding:24px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px}
+.rename-box h3{font-size:1.05rem;text-align:center;font-weight:600;color:var(--md-on-surface)}
+.rename-box input{width:100%;border:none;background:var(--md-surface-container);border-radius:var(--radius-xs);padding:14px;font-size:.92rem;color:var(--md-on-surface);outline:none;font-family:inherit}
+.rename-box input:focus{box-shadow:0 0 0 2px var(--md-primary)}
+.rename-box .btn-row{display:flex;gap:10px}
+.rename-box .btn-row button{flex:1;padding:12px;border-radius:var(--radius-lg);border:none;font-weight:500;font-size:.9rem;cursor:pointer;font-family:inherit}
+.rename-box .btn-row .btn-cancel{background:transparent;color:var(--md-primary)}
+.rename-box .btn-row .btn-ok{background:var(--md-primary);color:var(--md-on-primary)}
+
+/* theme-sync */
+
+html.old-ui{--md-primary:#3FA96A;--md-on-primary:#FFFFFF;--md-primary-container:#DCF3E3;--md-on-primary-container:#0E3419;--md-surface:#F6FBF4;--md-surface-container:#EDF5EC;--md-surface-container-high:#E1EDDF;--md-on-surface:#1E2B23;--md-on-surface-variant:#5E7266;--md-outline:#7C8E83;--md-outline-variant:#D6E6D6;--md-error:#B3261E;--md-error-container:#F9DEDC;--md-on-error-container:#410E0B;--md-success:#2E7D32;--md-success-container:#C8E6C9;--bg:#F6FBF4;--card:#fff;--ink:#1E2B23;--ink2:#5E7266;--line:#E4EEE4;--primary:#3FA96A;--primary-2:#E7F6EC;--primary-3:#2E8251}
+html.old-ui.dark-mode{--md-primary:#4ADE80;--md-on-primary:#08140C;--md-primary-container:#1A3625;--md-on-primary-container:#C9F0D6;--md-surface:#121A16;--md-surface-container:#1C2620;--md-surface-container-high:#243128;--md-on-surface:#E8F0EA;--md-on-surface-variant:#8C9E92;--md-outline:#7A8E82;--md-outline-variant:#2A3B31;--md-error:#F2B8B5;--md-error-container:#8C1D18;--md-on-error-container:#F9DEDC;--md-success:#4ADE80;--md-success-container:#1A3625;--bg:#121A16;--card:#1C2620;--ink:#E8F0EA;--ink2:#8C9E92;--line:#2A3B31;--primary:#4ADE80;--primary-2:#1A3625;--primary-3:#22C55E}
+
+html.glass-ui{--glass-bg:rgba(255,255,255,.26);--glass-bg-soft:rgba(255,255,255,.20);--glass-bg-strong:rgba(255,255,255,.44);--glass-border:rgba(255,255,255,.75);--glass-hi:rgba(255,255,255,.95);--glass-line:rgba(15,23,42,.10);--glass-shadow:0 12px 30px rgba(15,23,42,.10),0 2px 8px rgba(15,23,42,.05)}
+html.glass-ui.dark-mode{--glass-bg:rgba(28,32,44,.55);--glass-bg-soft:rgba(28,32,44,.42);--glass-bg-strong:rgba(38,43,58,.78);--glass-border:rgba(255,255,255,.14);--glass-hi:rgba(255,255,255,.22);--glass-line:rgba(255,255,255,.12);--glass-shadow:0 12px 30px rgba(0,0,0,.5)}
+html.glass-ui body{background:radial-gradient(1100px 620px at 4% -10%,#bcd8ff 0%,transparent 60%),radial-gradient(900px 560px at 102% 2%,#d8b8ff 0%,transparent 54%),radial-gradient(900px 640px at 50% 110%,#a9f2df 0%,transparent 58%),#e9eef7;background-attachment:fixed}
+html.glass-ui.dark-mode body{background:radial-gradient(1100px 620px at 4% -10%,#152243 0%,transparent 60%),radial-gradient(900px 560px at 102% 2%,#2a1a44 0%,transparent 54%),radial-gradient(900px 640px at 50% 110%,#0d3a34 0%,transparent 58%),#0a0e1a;background-attachment:fixed}
+html.glass-ui.old-ui body{background:radial-gradient(1100px 620px at 4% -10%,#cdebd8 0%,transparent 60%),radial-gradient(900px 560px at 102% 2%,#d9f0c8 0%,transparent 54%),radial-gradient(900px 640px at 50% 110%,#c8efe6 0%,transparent 58%),#eef7f0;background-attachment:fixed}
+html.glass-ui.old-ui.dark-mode body{background:radial-gradient(1100px 620px at 4% -10%,#132a1d 0%,transparent 60%),radial-gradient(900px 560px at 102% 2%,#1c3322 0%,transparent 54%),radial-gradient(900px 640px at 50% 110%,#0d2f2a 0%,transparent 58%),#0a140e;background-attachment:fixed}
+html.glass-ui body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--glass-line) 1px,transparent 1px),linear-gradient(90deg,var(--glass-line) 1px,transparent 1px);background-size:24px 24px;opacity:.55;-webkit-mask-image:radial-gradient(circle at 50% 38%,#000 34%,transparent 88%);mask-image:radial-gradient(circle at 50% 38%,#000 34%,transparent 88%)}
+html.glass-ui.old-ui{--md-primary:#3FA96A;--md-on-primary:#FFFFFF;--md-primary-container:rgba(63,169,106,.18);--md-on-primary-container:#0E3419;--md-surface:transparent;--md-surface-container:rgba(255,255,255,.46);--md-surface-container-high:rgba(255,255,255,.62);--md-on-surface:#1E2B23;--md-on-surface-variant:#5E7266;--md-outline:#7C8E83;--md-outline-variant:rgba(46,90,64,.16);--bg:transparent;--card:rgba(255,255,255,.46);--ink:#1E2B23;--ink2:#5E7266;--line:rgba(30,43,35,.12);--primary:#3FA96A;--primary-2:rgba(63,169,106,.16);--primary-3:#2E8251}
+html.glass-ui.old-ui.dark-mode{--md-primary:#4ADE80;--md-on-primary:#08140C;--md-primary-container:rgba(74,222,128,.20);--md-on-primary-container:#C9F0D6;--md-surface:transparent;--md-surface-container:rgba(28,38,32,.58);--md-surface-container-high:rgba(36,49,40,.74);--md-on-surface:#E8F0EA;--md-on-surface-variant:#8C9E92;--md-outline:#7A8E82;--md-outline-variant:rgba(255,255,255,.12);--bg:transparent;--card:rgba(28,38,32,.58);--ink:#E8F0EA;--ink2:#8C9E92;--line:rgba(255,255,255,.12);--primary:#4ADE80;--primary-2:rgba(74,222,128,.18);--primary-3:#22C55E}
+html.glass-ui:not(.old-ui){--md-surface:transparent;--md-surface-container:rgba(255,255,255,.42);--md-surface-container-high:rgba(255,255,255,.60);--md-primary:#0a84ff;--md-primary-container:rgba(10,132,255,.16);--md-on-primary-container:#0b4a8f;--md-on-surface:#0f172a;--md-on-surface-variant:#475569;--md-outline:#94a3b8;--md-outline-variant:rgba(15,23,42,.10);--bg:transparent;--card:rgba(255,255,255,.42);--ink:#0f172a;--ink2:#475569;--line:rgba(15,23,42,.10);--primary:#0a84ff;--primary-2:rgba(10,132,255,.14);--primary-3:#0066d6}
+html.glass-ui.dark-mode:not(.old-ui){--md-surface:transparent;--md-surface-container:rgba(30,34,48,.55);--md-surface-container-high:rgba(38,43,58,.72);--md-primary:#5aa9ff;--md-primary-container:rgba(90,169,255,.20);--md-on-primary-container:#cfe6ff;--md-on-surface:#e6e9f2;--md-on-surface-variant:#9aa4b8;--md-outline:#7b869c;--md-outline-variant:rgba(255,255,255,.12);--bg:transparent;--card:rgba(28,32,44,.55);--ink:#e6e9f2;--ink2:#9aa4b8;--line:rgba(255,255,255,.12);--primary:#5aa9ff;--primary-2:rgba(90,169,255,.18);--primary-3:#8ec2ff}
+
+html.glass-ui .glass-card,html.glass-ui .card,html.glass-ui .modal-box,html.glass-ui .rename-box,html.glass-ui .toolbar,html.glass-ui .col-right,html.glass-ui .tabs,html.glass-ui .search-bar,html.glass-ui .file-item,html.glass-ui .block-item,html.glass-ui .terminal-wrap,html.glass-ui .code-box,html.glass-ui .col-preview{background:linear-gradient(150deg,var(--glass-bg-strong),var(--glass-bg));-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-hi),inset 0 -1px 1px rgba(15,23,42,.06)}
+html.glass-ui .back,html.glass-ui .icon-btn,html.glass-ui .tool-btn,html.glass-ui .tool-clear,html.glass-ui .drop,html.glass-ui .img-box{background:var(--glass-bg-soft);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 var(--glass-hi)}
+html.glass-ui .drop{border:2px dashed rgba(10,132,255,.32)}
+html.glass-ui.old-ui .drop{border:2px dashed rgba(63,169,106,.35)}
+html.glass-ui input[type="text"],html.glass-ui textarea,html.glass-ui select{background:rgba(255,255,255,.56);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 var(--glass-hi)}
+html.glass-ui.dark-mode input[type="text"],html.glass-ui.dark-mode textarea,html.glass-ui.dark-mode select{background:rgba(30,34,48,.60)}
+html.glass-ui .btn,html.glass-ui .btn-ok{background:linear-gradient(160deg,rgba(72,94,142,.94),rgba(48,66,104,.96));border:1px solid rgba(255,255,255,.30);box-shadow:0 10px 24px rgba(72,94,142,.28),inset 0 1px 0 rgba(255,255,255,.40);color:#fff}
+html.glass-ui.old-ui .btn,html.glass-ui.old-ui .btn-ok{background:linear-gradient(160deg,rgba(63,169,106,.95),rgba(38,120,72,.96));box-shadow:0 10px 24px rgba(46,125,50,.28),inset 0 1px 0 rgba(255,255,255,.40)}
+html.glass-ui .preview-box{background:#fff;border:1px solid var(--glass-border);border-radius:var(--radius-sm)}
+html.glass-ui.dark-mode .preview-box{background:#f7f8fb}
+
+html.glass-ui .page{position:relative;z-index:1}
+html.glass-ui .tabs{border-radius:var(--radius-lg)}
+html.glass-ui .tabs button.active{background:rgba(10,132,255,.90);color:#fff;box-shadow:0 6px 16px rgba(10,132,255,.28)}
+html.glass-ui.old-ui .tabs button.active{background:rgba(63,169,106,.92);box-shadow:0 6px 16px rgba(46,125,50,.28)}
+
+</style>
+<script>
+(function(){
+  var d=document.documentElement;
+  function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function yes(v){return v===true||v===1||v==='1'||v==='true'||v==='yes'||v==='on'}
+  var q=location.search;
+  var forceOld=/[?&]oldui=1/.test(q);
+  var forceGlass=/[?&]glass=1/.test(q);
+  var oldOn=forceOld||yes(ls('old_ui_enabled'))||yes(ls('oldUI'));
+  var glassOn=forceGlass||yes(ls('new_ui_enabled'))||yes(ls('newUI'));
+  var darkOn=yes(ls('dark_mode'))||yes(ls('darkMode'));
+  function paint(){
+    d.classList.toggle('old-ui',!!oldOn);
+    d.classList.toggle('glass-ui',!!glassOn);
+    d.classList.toggle('dark-mode',!!darkOn);
+  }
+  paint();
+  function cfg(){
+    var wc=window.webcat;
+    if(!wc||!wc.ext||!wc.ext.readFile) return;
+    wc.ext.readFile('root','/storage/emulated/0/云网盘ye/settings.json').then(function(r){
+      var o={};
+      try{o=JSON.parse((r&&r.content)||'{}')}catch(e){return}
+      if(!forceOld&&o.oldUI!==undefined) oldOn=yes(o.oldUI);
+      if(!forceGlass&&o.newUI!==undefined) glassOn=yes(o.newUI);
+      if(o.darkMode!==undefined) darkOn=yes(o.darkMode);
+      paint();
+    }).catch(function(){});
+  }
+  if(window.webcat) cfg();
+  else{var n=0,t=setInterval(function(){if(window.webcat){clearInterval(t);cfg()}else if(++n>60){clearInterval(t)}},50)}
+})();
+</script>
+</head>
+<body>
+<div class="page">
+<header class="sub-head">
+<button class="icon-btn" onclick="location.href='index.html'"><i class="fa-solid fa-arrow-left"></i></button>
+<h2>传输记录</h2>
+<div class="side">
+<button class="icon-btn" id="btnRefresh"><i class="fa-solid fa-rotate"></i></button>
+</div>
+</header>
+
+<div class="tabs">
+<button id="tabUpload" class="active" onclick="switchTab('upload')">上传记录</button>
+<button id="tabDownload" onclick="switchTab('download')">下载记录</button>
+</div>
+
+<div class="search-bar">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input type="text" id="searchInput" placeholder="搜索文件名..." oninput="filterList()">
+</div>
+
+<div class="list-wrap">
+<div class="file-list" id="fileList"></div>
+</div>
+</div>
+
+<div class="rename-modal" id="renameModal">
+<div class="rename-box">
+<h3>重命名文件</h3>
+<input type="text" id="renameInput" placeholder="输入新文件名（含后缀）">
+<div class="btn-row">
+<button class="btn-cancel" onclick="closeRename()">取消</button>
+<button class="btn-ok" onclick="confirmRename()">确定</button>
+</div>
+</div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+function whenWebcatReady(cb){
+if(window.webcat)return cb(window.webcat);
+var n=0,t=setInterval(function(){
+if(window.webcat){clearInterval(t);cb(window.webcat)}
+else if(++n>120){clearInterval(t);console.warn('webcat 未注入')}
+},50)
+}
+const $=s=>document.querySelector(s);
+function toast(msg){
+const el=document.createElement('div'); el.className='toast'; el.textContent=msg;
+$('#toastWrap').appendChild(el); setTimeout(()=>el.remove(),2600);
+}
+
+const CLOUD_PATH = '/storage/emulated/0/云网盘ye';
+const DOWNLOAD_DIR = CLOUD_PATH + '/Download';
+const DATA_FILE = CLOUD_PATH + '/data.json';
+let renameTarget = null;
+let currentTab = 'upload';
+let allUploads = [];
+let allDownloads = [];
+
+async function loadDarkMode() {
+    try {
+        const res = await new Promise((resolve, reject) => {
+            whenWebcatReady(async webcat => {
+                try { 
+                    const r = await webcat.ext.readFile('root', CLOUD_PATH + '/settings.json'); 
+                    resolve(r.content); 
+                }
+                catch (e) { reject(e); }
+            });
+        });
+        if (res) {
+            const settings = JSON.parse(res);
+            if (settings.darkMode) {
+                document.documentElement.classList.add('dark-mode');
+            }
+        }
+    } catch (e) { }
+}
+
+function switchTab(tab) {
+    currentTab = tab;
+    $('#tabUpload').classList.toggle('active', tab === 'upload');
+    $('#tabDownload').classList.toggle('active', tab === 'download');
+    $('#searchInput').value = '';
+    loadData();
+}
+
+async function loadData() {
+    const list = $('#fileList');
+    list.innerHTML = '<div class="empty"><i class="fa-solid fa-spinner fa-spin"></i>加载中...</div>';
+    
+    whenWebcatReady(async webcat => {
+        const check = webcat.ext.isFullAccess();
+        if (!check.granted) {
+            list.innerHTML = '<div class="empty" style="color:var(--md-error)"><i class="fa-solid fa-lock"></i>需要全盘文件访问权限<br><button onclick="requestPerm()" style="margin-top:10px;padding:10px 20px;border:none;background:var(--md-primary);color:var(--md-on-primary);border-radius:var(--radius-lg);font-family:inherit">去授权</button></div>';
+            return;
+        }
+        
+        if (currentTab === 'upload') {
+            try {
+                const res = await webcat.ext.readFile('root', DATA_FILE);
+                allUploads = JSON.parse(res.content || '[]').filter(f => !f.isDir);
+                filterList();
+            } catch (e) {
+                list.innerHTML = '<div class="empty"><i class="fa-solid fa-box-open"></i>暂无上传记录</div>';
+            }
+        } else {
+            try {
+                const res = await webcat.ext.list('root', DOWNLOAD_DIR);
+                if (res && res.items) {
+                    allDownloads = res.items.filter(f => !f.isDir);
+                    allDownloads.sort((a, b) => (b.modified || 0) - (a.modified || 0));
+                } else {
+                    allDownloads = [];
+                }
+                filterList();
+            } catch (e) {
+                list.innerHTML = '<div class="empty"><i class="fa-solid fa-box-open"></i>暂无下载记录</div>';
+            }
+        }
+    });
+}
+
+function getIconSrc(filename) {
+  const ext = String(filename||'').split('.').pop().toLowerCase();
+  if(['txt','text','4l'].includes(ext)) return 'png/4L.png';
+  if(['js','hi'].includes(ext)) return 'png/HI.png';
+  if(['xml','vh'].includes(ext)) return 'png/Vh.png';
+  if(['mp4','mkv','avi','mov','webm','kq'].includes(ext)) return 'png/KQ.png';
+  if(['html','s8'].includes(ext)) return 'png/S8.png';
+  if(['png','jpg','jpeg','gif','webp','svg','bmp','zd'].includes(ext)) return 'png/ZD.png';
+  if(['css','x3'].includes(ext)) return 'png/X3.png';
+  if(['apk','xapk','zf'].includes(ext)) return 'png/Zf.png';
+  if(['mp3','wav','flac','aac','ogg','b0'].includes(ext)) return 'png/b0.png';
+  if(['zip','rar','7z','tar','gz','if'].includes(ext)) return 'png/iF.png';
+  if(['tv'].includes(ext)) return 'png/tV.png';
+  return 'png/ysba.png';
+}
+
+function filterList() {
+    const keyword = $('#searchInput').value.trim().toLowerCase();
+    const list = $('#fileList');
+    list.innerHTML = '';
+
+    let data = currentTab === 'upload' ? allUploads : allDownloads;
+
+    if (keyword) {
+        data = data.filter(f => f.name && f.name.toLowerCase().includes(keyword));
+    }
+
+    if (data.length === 0) {
+        list.innerHTML = '<div class="empty"><i class="fa-solid fa-box-open"></i>没有找到相关记录</div>';
+        return;
+    }
+
+    data.forEach(f => {
+        const el = document.createElement('div');
+        el.className = 'file-item';
+        const iconSrc = getIconSrc(f.name);
+        
+        let timeStr = f.time || '';
+        let sizeStr = '';
+        let safeName = f.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+        if (currentTab === 'download') {
+            const d = new Date(f.modified || Date.now());
+            timeStr = d.toLocaleString();
+            sizeStr = f.size > 1024 * 1024 ? (f.size / 1024 / 1024).toFixed(2) + ' MB' : (f.size / 1024).toFixed(1) + ' KB';
+        } else {
+            if (f.size) sizeStr = f.size > 1024 * 1024 ? (f.size / 1024 / 1024).toFixed(2) + ' MB' : (f.size / 1024).toFixed(1) + ' KB';
+        }
+
+        let actions = '';
+        if (currentTab === 'upload') {
+            actions = `
+                <button title="复制" onclick="copyLink('${f.url || ''}')"><img src="png/fx.png" style="height:16px;" onerror="this.outerHTML='<i class=\\'fa-regular fa-copy\\'></i>'"></button>
+                <button title="重命名" onclick="showRename('${safeName}', 'upload')"><i class="fa-solid fa-pen"></i></button>
+                <button title="删除" class="danger" onclick="deleteFile('${safeName}', '${f.id}')"><i class="fa-solid fa-trash"></i></button>
+            `;
+        } else {
+            actions = `
+                <button title="打开" onclick="openFile('${safeName}')"><i class="fa-solid fa-folder-open"></i></button>
+                <button title="重命名" onclick="showRename('${safeName}', 'download')"><i class="fa-solid fa-pen"></i></button>
+                <button title="删除" class="danger" onclick="deleteFile('${safeName}', null)"><i class="fa-solid fa-trash"></i></button>
+            `;
+        }
+
+        el.innerHTML = `
+            <div class="fi"><img src="${iconSrc}" onerror="this.outerHTML='<i class=\\'fa-regular fa-file\\'></i>'"></div>
+            <div class="fm">
+                <b>${f.name}</b>
+                <span>${sizeStr} ${sizeStr && timeStr ? '·' : ''} ${timeStr}</span>
+            </div>
+            <div class="fa">
+                ${actions}
+            </div>
+        `;
+        list.appendChild(el);
+    });
+}
+
+window.requestPerm = function() {
+    whenWebcatReady(async webcat => {
+        await webcat.ext.requestFullAccess();
+        setTimeout(loadData, 1000);
+    });
+}
+
+window.copyLink = function(url) {
+    if (!url) return toast('链接为空');
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(url).then(() => toast('已复制链接')).catch(() => toast('复制失败'));
+    } else {
+        toast('请长按手动复制');
+    }
+}
+
+window.openFile = function(name) {
+    whenWebcatReady(async webcat => {
+        try {
+            const path = DOWNLOAD_DIR + '/' + name;
+            await webcat.ext.openFile('root', path);
+        } catch (e) {
+            toast('打开失败：' + e.message);
+        }
+    });
+}
+
+window.showRename = function(name, type) {
+    renameTarget = { name, type };
+    $('#renameInput').value = name;
+    $('#renameModal').classList.add('show');
+    setTimeout(() => {
+        const input = $('#renameInput');
+        input.focus();
+        const dotIdx = name.lastIndexOf('.');
+        if (dotIdx > 0) input.setSelectionRange(0, dotIdx);
+        else input.select();
+    }, 100);
+}
+
+window.closeRename = function() {
+    $('#renameModal').classList.remove('show');
+    renameTarget = null;
+}
+
+window.confirmRename = async function() {
+    if (!renameTarget) return;
+    const newName = $('#renameInput').value.trim();
+    if (!newName || newName === renameTarget.name) {
+        closeRename();
+        return;
+    }
+    if (newName.includes('/') || newName.includes('\\')) {
+        toast('文件名不能包含斜杠');
+        return;
+    }
+    
+    whenWebcatReady(async webcat => {
+        try {
+            if (renameTarget.type === 'upload') {
+                const res = await webcat.ext.readFile('root', DATA_FILE);
+                let arr = JSON.parse(res.content || '[]');
+                const idx = arr.findIndex(f => f.name === renameTarget.name && !f.isDir);
+                if (idx > -1) {
+                    arr[idx].name = newName;
+                    await webcat.ext.writeFile('root', DATA_FILE, JSON.stringify(arr));
+                    toast('重命名成功');
+                    closeRename();
+                    loadData();
+                }
+            } else {
+                const oldPath = DOWNLOAD_DIR + '/' + renameTarget.name;
+                const newPath = DOWNLOAD_DIR + '/' + newName;
+                const existRes = await webcat.ext.exists('root', newPath);
+                if (existRes && existRes.exists) {
+                    toast('文件名已存在');
+                    return;
+                }
+                await webcat.ext.move('root', oldPath, newPath);
+                toast('重命名成功');
+                closeRename();
+                loadData();
+            }
+        } catch (e) {
+            toast('重命名失败：' + e.message);
+        }
+    });
+}
+
+window.deleteFile = async function(name, id) {
+    if (!confirm('确定删除「' + name + '」吗？')) return;
+    whenWebcatReady(async webcat => {
+        try {
+            if (currentTab === 'upload') {
+                await webcat.network.request({
+                    method: 'POST', url: 'https://yuju.99kpk.top:81/wpdel_file.php',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: 'backstage=3869810267&appid=2804&key=1792579441&id=' + encodeURIComponent(id)
+                });
+                const res = await webcat.ext.readFile('root', DATA_FILE);
+                let arr = JSON.parse(res.content || '[]');
+                arr = arr.filter(f => String(f.id) !== String(id));
+                await webcat.ext.writeFile('root', DATA_FILE, JSON.stringify(arr));
+            } else {
+                const path = DOWNLOAD_DIR + '/' + name;
+                await webcat.ext.delete('root', path);
+            }
+            toast('已删除');
+            loadData();
+        } catch (e) {
+            toast('删除失败：' + e.message);
+        }
+    });
+}
+
+$('#renameModal').addEventListener('click', e => {
+    if (e.target === $('#renameModal')) closeRename();
+});
+$('#renameInput').addEventListener('keypress', e => {
+    if (e.key === 'Enter') confirmRename();
+});
+$('#btnRefresh').addEventListener('click', loadData);
+
+loadDarkMode();
+loadData();
+</script>
+</body>
+</html>

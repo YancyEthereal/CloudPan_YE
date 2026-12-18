@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#F9F9FF">
+<title>功能设置</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{--md-primary:#485E8E;--md-surface:#F9F9FF;--md-surface-container:#EDEEF7;--md-surface-container-high:#E2E3EC;--md-on-surface:#1A1B21;--md-on-surface-variant:#44464F;--md-outline-variant:#C5C6D0;--md-radius-lg:28px;--md-radius-sm:12px;
+/* 开关轨道/描边：每一套皮肤都单独给色，避免开皮肤后未选中的开关糊成一片灰 */
+--sw-track:#B9BBC6;--sw-ring:rgba(0,0,0,0);--card-border:transparent}
+html.md3-ui{--md-surface:#F9F9FF;--md-surface-container:#EDEEF7;--md-surface-container-high:#E1E2EC;--md-primary:#485E8E;--md-primary-container:#DCE3F7;--md-on-primary-container:#111C33;--md-on-surface:#1A1B21;--md-on-surface-variant:#44464F;--md-outline:#757780;--md-outline-variant:#C5C6D0;--sw-track:#E2E3EC;--sw-ring:#79747E;--card-border:transparent}
+html.md3-ui.dark-mode{--md-surface:#121318;--md-surface-container:#1E1F25;--md-surface-container-high:#33343B;--md-primary:#B6C5EE;--md-primary-container:#33486F;--md-on-primary-container:#D8E2FF;--md-on-surface:#E4E5EC;--md-on-surface-variant:#C4C6D0;--md-outline:#8E909A;--md-outline-variant:#44464F;--sw-track:#363740;--sw-ring:#8E909A;--card-border:transparent}
+html.glass-ui:not(.old-ui){--sw-track:rgba(15,23,42,.26);--sw-ring:rgba(15,23,42,.16);--card-border:rgba(255,255,255,.72)}
+html.glass-ui.dark-mode:not(.old-ui){--sw-track:rgba(255,255,255,.30);--sw-ring:rgba(255,255,255,.22);--card-border:rgba(255,255,255,.16)}
+html.old-ui{--sw-track:#BFD3C2;--sw-ring:rgba(63,169,106,.28);--card-border:rgba(63,169,106,.12)}
+html.old-ui.dark-mode{--sw-track:#33473A;--sw-ring:rgba(74,222,128,.30);--card-border:rgba(74,222,128,.14)}
+html.dark-mode{--md-primary:#B6C5EE;--md-surface:#121318;--md-surface-container:#1C1D24;--md-surface-container-high:#26272F;--md-on-surface:#E4E5EC;--md-on-surface-variant:#B9BBC6;--md-outline-variant:#3A3C45}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--md-surface);color:var(--md-on-surface);padding-top:env(safe-area-inset-top);display:flex;flex-direction:column;height:100vh;overflow:hidden;transition:background .3s,color .3s}
+.page{flex:1;padding:16px;overflow-y:auto}
+.header{display:flex;align-items:center;margin-bottom:20px;gap:12px}
+.back-btn{width:40px;height:40px;border-radius:50%;border:none;background:var(--md-surface-container);color:var(--md-on-surface);display:grid;place-items:center;cursor:pointer;font-size:1.1rem}
+.header h1{font-size:1.2rem;font-weight:600;flex:1}
+.card{background:var(--md-surface-container);border:1px solid var(--card-border);border-radius:var(--md-radius-sm);padding:16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.card>div:first-child{flex:1;min-width:0}
+.card-title{font-size:1rem;font-weight:500}
+.card-desc{font-size:.8rem;color:var(--md-on-surface-variant);margin-top:4px;line-height:1.4}
+.switch{position:relative;display:inline-block;width:48px;height:28px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:var(--sw-track);box-shadow:inset 0 0 0 2px var(--sw-ring);transition:.3s;border-radius:28px}
+.slider:before{position:absolute;content:"";height:20px;width:20px;left:4px;bottom:4px;background-color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.28);transition:.3s;border-radius:50%}
+input:checked + .slider{background-color:var(--md-primary);box-shadow:inset 0 0 0 2px transparent}
+input:checked + .slider:before{background-color:var(--md-on-primary,#fff)}
+input:checked + .slider:before{transform:translateX(20px)}
+.preview-btn{width:100%;padding:14px;border:none;border-radius:12px;background:var(--md-primary);color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-top:6px;display:none}
+/* 语言选择 */
+.lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lang-opt{border:1px solid var(--md-outline-variant);background:var(--md-surface);border-radius:12px;padding:10px 12px;text-align:left;font-family:inherit;cursor:pointer;color:var(--md-on-surface);transition:background .15s,border-color .15s,color .15s;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.lang-opt b{font-size:.88rem;font-weight:600;line-height:1.2}
+.lang-opt small{font-size:.66rem;color:var(--md-on-surface-variant);font-weight:600;letter-spacing:.04em;flex:none}
+.lang-opt:active{transform:scale(.98)}
+.lang-opt.on{background:var(--md-primary);border-color:var(--md-primary);color:#fff}
+.lang-opt.on small{color:rgba(255,255,255,.72)}
+html.dark-mode .lang-opt.on{color:#0A1B33}
+html.dark-mode .lang-opt.on small{color:rgba(10,27,51,.62)}
+html.glass-ui .lang-opt{background:rgba(255,255,255,.42);border-color:var(--glass-border,rgba(15,23,42,.12))}
+html.glass-ui.dark-mode .lang-opt{background:rgba(30,34,48,.5)}
+.lang-note{font-size:.72rem;color:var(--md-on-surface-variant);margin-top:10px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:rgba(30,43,35,.92);color:#fff;font-size:.82rem;padding:10px 18px;border-radius:999px;max-width:86vw;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;z-index:99}
+.toast.show{opacity:1}
+
+/* glass-skin */
+html.glass-ui.old-ui body{background:radial-gradient(1100px 620px at 4% -10%,#cdebd8 0%,transparent 60%),radial-gradient(900px 560px at 102% 2%,#d9f0c8 0%,transparent 54%),radial-gradient(900px 640px at 50% 110%,#c8efe6 0%,transparent 58%),#eef7f0;background-attachment:fixed}
+html.glass-ui:not(.old-ui){--glass-bg:rgba(255,255,255,.26);--glass-bg-soft:rgba(255,255,255,.20);--glass-bg-strong:rgba(255,255,255,.44);--glass-border:rgba(255,255,255,.75);--glass-hi:rgba(255,255,255,.95);--glass-line:rgba(15,23,42,.10);--glass-shadow:0 12px 30px rgba(15,23,42,.10),0 2px 8px rgba(15,23,42,.05);--md-surface:transparent;--md-surface-container:rgba(255,255,255,.42);--md-surface-container-high:rgba(255,255,255,.60);--md-primary:#0a84ff;--md-primary-container:rgba(10,132,255,.16);--md-on-primary-container:#0b4a8f;--md-on-surface:#0f172a;--md-on-surface-variant:#475569;--md-outline:#94a3b8;--md-outline-variant:rgba(15,23,42,.10);--bg:transparent;--card:rgba(255,255,255,.42);--ink:#0f172a;--ink2:#475569;--line:rgba(15,23,42,.10);--primary:#0a84ff;--primary-2:rgba(10,132,255,.14);--primary-3:#0066d6}
+html.glass-ui.dark-mode:not(.old-ui){--glass-bg:rgba(28,32,44,.55);--glass-bg-soft:rgba(28,32,44,.42);--glass-bg-strong:rgba(38,43,58,.78);--glass-border:rgba(255,255,255,.14);--glass-hi:rgba(255,255,255,.22);--glass-line:rgba(255,255,255,.12);--glass-shadow:0 12px 30px rgba(0,0,0,.5);--md-surface:transparent;--md-surface-container:rgba(30,34,48,.55);--md-surface-container-high:rgba(38,43,58,.72);--md-primary:#5aa9ff;--md-primary-container:rgba(90,169,255,.20);--md-on-primary-container:#cfe6ff;--md-on-surface:#e6e9f2;--md-on-surface-variant:#9aa4b8;--md-outline:#7b869c;--md-outline-variant:rgba(255,255,255,.12);--bg:transparent;--card:rgba(28,32,44,.55);--ink:#e6e9f2;--ink2:#9aa4b8;--line:rgba(255,255,255,.12);--primary:#5aa9ff;--primary-2:rgba(90,169,255,.18);--primary-3:#8ec2ff}
+html.glass-ui body{background:radial-gradient(1100px 620px at 4% -10%,#bcd8ff 0%,transparent 60%),radial-gradient(900px 560px at 102% 2%,#d8b8ff 0%,transparent 54%),radial-gradient(900px 640px at 50% 110%,#a9f2df 0%,transparent 58%),#e9eef7;background-attachment:fixed}
+html.glass-ui.dark-mode body{background:radial-gradient(1100px 620px at 4% -10%,#152243 0%,transparent 60%),radial-gradient(900px 560px at 102% 2%,#2a1a44 0%,transparent 54%),radial-gradient(900px 640px at 50% 110%,#0d3a34 0%,transparent 58%),#0a0e1a;background-attachment:fixed}
+html.glass-ui body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--glass-line) 1px,transparent 1px),linear-gradient(90deg,var(--glass-line) 1px,transparent 1px);background-size:24px 24px;opacity:.55;-webkit-mask-image:radial-gradient(circle at 50% 38%,#000 34%,transparent 88%);mask-image:radial-gradient(circle at 50% 38%,#000 34%,transparent 88%)}
+html.glass-ui .card,html.glass-ui .item,html.glass-ui .post-card,html.glass-ui .coin-box,html.glass-ui .profile-card,html.glass-ui .file-card,html.glass-ui .detail-head,html.glass-ui .detail-body,html.glass-ui .terminal-wrap,html.glass-ui .search-bar,html.glass-ui .search-area,html.glass-ui .comment-input,html.glass-ui .user-box,html.glass-ui .pick-menu,html.glass-ui .mention-pop,html.glass-ui .pf-item,html.glass-ui .tabs{background:linear-gradient(150deg,var(--glass-bg-strong),var(--glass-bg));-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-hi),inset 0 -1px 1px rgba(15,23,42,.06)}
+html.glass-ui .drop{background:linear-gradient(150deg,var(--glass-bg-strong),var(--glass-bg));-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);border:2px dashed rgba(10,132,255,.35);box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-hi)}
+html.glass-ui .bar{background:var(--glass-bg-soft);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);border-top:1px solid var(--glass-border)}
+html.glass-ui .chips span,html.glass-ui .icon-btn,html.glass-ui .back-btn,html.glass-ui .chunk-size select{background:var(--glass-bg-soft);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 var(--glass-hi)}
+html.glass-ui .pill,html.glass-ui .buy-btn{background:linear-gradient(160deg,rgba(10,132,255,.92),rgba(0,86,196,.95));border:1px solid rgba(255,255,255,.35);box-shadow:0 10px 24px rgba(10,132,255,.30),inset 0 1px 0 rgba(255,255,255,.45);color:#fff}
+html.glass-ui .pill.ghost{background:var(--glass-bg);color:var(--md-primary);box-shadow:inset 0 1px 0 var(--glass-hi);border:1px solid var(--glass-border)}
+html.glass-ui .fab{background:linear-gradient(160deg,rgba(10,132,255,.92),rgba(0,86,196,.95));border:1px solid rgba(255,255,255,.35);box-shadow:0 14px 30px rgba(10,132,255,.38),inset 0 1px 0 rgba(255,255,255,.45)}
+html.glass-ui .msg .bubble{box-shadow:0 4px 14px rgba(15,23,42,.08)}
+
+/* 底部导航设置 */
+.sec-title{font-size:.72rem;font-weight:700;letter-spacing:.08em;color:var(--md-on-surface-variant);text-transform:uppercase;margin:22px 4px 10px}
+.dock-styles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px}
+.dock-opt{border:2px solid transparent;background:var(--md-surface-container-high);border-radius:14px;padding:9px 5px 8px;cursor:pointer;font-family:inherit;color:var(--md-on-surface);display:flex;flex-direction:column;align-items:center;gap:4px;transition:border-color .18s,background .18s}
+.dock-opt.on{border-color:var(--md-primary);background:var(--md-primary-container)}
+.dock-opt b{font-size:.74rem;font-weight:700;white-space:nowrap}
+.dock-opt small{font-size:.58rem;opacity:.62;text-align:center;line-height:1.25}
+.dock-group{margin-top:12px}
+.dock-group-t{font-size:.7rem;font-weight:700;color:var(--md-on-surface-variant);margin:0 2px 6px;display:flex;align-items:center;gap:6px}
+.lock-tip{font-weight:500;font-size:.6rem;padding:2px 7px;border-radius:999px;background:var(--md-surface-container-high);color:var(--md-on-surface-variant);opacity:.9}
+.dock-group.hide{display:none}
+.dock-opt.solo{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 12px}
+.dock-opt.solo .prev{width:86px;flex:none}
+.dock-opt.solo b{font-size:.8rem}
+.dock-opt.solo small{text-align:left;font-size:.64rem}
+.prev-glass::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(200,220,255,.42))}
+.prev-glass::after{content:"";position:absolute;left:3px;top:3px;width:32%;height:calc(100% - 6px);border-radius:10px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.95);box-shadow:0 2px 6px rgba(15,23,42,.18),inset 0 1px 0 #fff}
+.prev{width:100%;height:26px;border-radius:13px;background:var(--md-surface);border:1px solid var(--md-outline-variant);position:relative;display:block;overflow:hidden}
+.prev-jelly::after{content:"";position:absolute;left:3px;top:3px;width:32%;height:calc(100% - 6px);border-radius:10px;background:linear-gradient(180deg,#fff,rgba(174,200,255,.85));box-shadow:0 1px 3px rgba(15,23,42,.16)}
+.prev-classic::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(190,210,255,.5))}
+.prev-classic::after{content:"";position:absolute;left:3px;top:3px;width:32%;height:calc(100% - 6px);border-radius:10px;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1px rgba(120,150,220,.4)}
+.prev-m3::after{content:"";position:absolute;left:7%;top:7px;width:22%;height:12px;border-radius:6px;background:#C9D3EE}
+.prev-m3::before{content:"";position:absolute;left:44%;top:13px;width:9%;height:3px;border-radius:2px;background:var(--md-outline-variant);box-shadow:44px 0 0 var(--md-outline-variant)}
+html.dark-mode .prev-m3::after{background:#3B3F55}
+
+/* ---- Material 3 皮肤（设置页自身也要跟着变，不能只有主页变） ---- */
+html.md3-ui body{background:var(--md-surface)}
+html.md3-ui .header h1{font-size:1.32rem;font-weight:500;letter-spacing:.01em}
+html.md3-ui .back-btn{width:48px;height:48px;background:var(--md-surface-container);color:var(--md-on-surface)}
+html.md3-ui .card{border:none;border-radius:16px;background:var(--md-surface-container)}
+html.md3-ui .sec-title{color:var(--md-primary);letter-spacing:.12em}
+html.md3-ui .switch{width:52px;height:32px}
+html.md3-ui .slider{border-radius:16px}
+html.md3-ui .slider:before{height:24px;width:24px;left:4px;bottom:4px}
+html.md3-ui input:checked + .slider:before{transform:translateX(20px)}
+html.md3-ui .dock-opt{border-radius:16px;border:none;background:var(--md-surface-container-high)}
+html.md3-ui .dock-opt.on{border:2px solid var(--md-primary);background:var(--md-primary-container)}
+html.md3-ui .preview-btn{border-radius:999px;height:48px;background:var(--md-primary);color:var(--md-on-primary);font-weight:600}
+html.md3-ui .toast{background:#313033;border-radius:8px;font-size:.82rem}
+</style>
+<script>
+(function(){
+  function want(){
+    try{
+      if(/[?&]oldui=1/.test(location.search)) return true;
+      // app_theme 是唯一权威，避免旧键残留把新主题顶掉
+      var t=localStorage.getItem('app_theme');
+      if(t==='md3'||t==='glass') return false;
+      if(t==='old') return true;
+      var ks=['old_ui_enabled','oldUI','old_ui','oldUi','legacy_ui','legacyUI'];
+      for(var i=0;i<ks.length;i++){
+        var v=localStorage.getItem(ks[i]);
+        if(v==='1'||v==='true'||v==='yes') return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  function paint(){
+    if(document.getElementById('old-ui-theme')) return;
+    var css='html.old-ui{--md-primary:#3FA96A;--md-on-primary:#FFFFFF;--md-primary-container:#DCF3E3;--md-on-primary-container:#0E3419;--md-surface:#F6FBF4;--md-surface-container:#EDF5EC;--md-surface-container-high:#E1EDDF;--md-on-surface:#1E2B23;--md-on-surface-variant:#5E7266;--md-outline:#7C8E83;--md-outline-variant:#D6E6D6;--md-success:#2E7D32;--md-success-container:#C8E6C9;--bg:#F6FBF4;--card:#fff;--ink:#1E2B23;--ink2:#5E7266;--line:#E4EEE4;--primary:#3FA96A;--primary-2:#E7F6EC;--primary-3:#2E8251}'
+    +'html.old-ui.dark-mode{--md-primary:#4ADE80;--md-on-primary:#08140C;--md-primary-container:#1A3625;--md-on-primary-container:#C9F0D6;--md-surface:#121A16;--md-surface-container:#1C2620;--md-surface-container-high:#243128;--md-on-surface:#E8F0EA;--md-on-surface-variant:#8C9E92;--md-outline:#7A8E82;--md-outline-variant:#2A3B31;--md-success:#4ADE80;--md-success-container:#1A3625;--bg:#121A16;--card:#1C2620;--ink:#E8F0EA;--ink2:#8C9E92;--line:#2A3B31;--primary:#4ADE80;--primary-2:#1A3625;--primary-3:#22C55E}';
+    var s=document.createElement('style');
+    s.id='old-ui-theme';
+    s.textContent=css;
+    (document.head||document.documentElement).appendChild(s);
+    document.documentElement.classList.add('old-ui');
+  }
+  window.__applyOldUI=paint;
+  if(want()) paint();
+  function fromCfg(){
+    var wc=window.webcat;
+    if(!wc||!wc.ext||!wc.ext.readFile) return;
+    wc.ext.readFile('root','/storage/emulated/0/云网盘ye/settings.json').then(function(r){
+      var o={};
+      try{o=JSON.parse((r&&r.content)||'{}')}catch(e){return}
+      var v=o.oldUI;
+      if(v===undefined) v=o.old_ui;
+      if(v===undefined) v=o.oldUi;
+      if(v===undefined) v=o.legacyUI;
+      if(v===true||v===1||v==='1'||v==='true'||v==='old') paint();
+      if(v===false||v===0||v==='0'||v==='false'){
+        var el=document.getElementById('old-ui-theme');
+        if(el) el.remove();
+        document.documentElement.classList.remove('old-ui');
+      }
+    }).catch(function(){});
+  }
+  if(window.webcat) fromCfg();
+  else{
+    var n=0,t=setInterval(function(){
+      if(window.webcat){clearInterval(t);fromCfg();}
+      else if(++n>60){clearInterval(t);}
+    },50);
+  }
+})();
+</script>
+<script>
+/* 首次绘制前就定好皮肤，避免打开设置页先闪一下默认色 */
+(function(){
+  var c=document.documentElement.classList;
+  var t=null;
+  try{ t=localStorage.getItem('app_theme'); }catch(e){}
+  if(t==='glass'){
+    c.add('glass-ui');
+  }else if(t==='old'){
+    c.add('old-ui');
+  }else if(t==='md3'){
+    c.add('md3-ui');
+  }else{
+    // 没有记录：老用户看旧键，新用户默认 Material 3
+    try{
+      if(localStorage.getItem('new_ui_enabled')==='1') c.add('glass-ui');
+      else if(localStorage.getItem('old_ui_enabled')==='1'||c.contains('old-ui')) c.add('old-ui');
+      else c.add('md3-ui');
+    }catch(e){ c.add('md3-ui'); }
+  }
+})();
+(function(){try{if(localStorage.getItem('new_ui_enabled')==='1'||/[?&]glass=1/.test(location.search)){document.documentElement.classList.add('glass-ui');return}}catch(e){}try{if(localStorage.getItem('new_ui_enabled')==='0')return}catch(e){}
+function read(){var wc=window.webcat;if(!wc||!wc.ext||!wc.ext.readFile)return;wc.ext.readFile('root','/storage/emulated/0/云网盘ye/settings.json').then(function(r){var o={};try{o=JSON.parse((r&&r.content)||'{}')}catch(e){return}var x=o.newUI;if(x===undefined)x=o.new_ui;if(x===true||x===1||x==='1'||x==='true')document.documentElement.classList.add('glass-ui')}).catch(function(){})}
+if(window.webcat)read();else{var n=0,t=setInterval(function(){if(window.webcat){clearInterval(t);read()}else if(++n>40){clearInterval(t)}},50)}})();
+</script>
+<script src="lang.js"></script>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <button class="back-btn" onclick="history.back()"><i class="fa-solid fa-arrow-left"></i></button>
+    <h1>功能设置</h1>
+  </div>
+  <div class="sec-title" style="margin-top:2px">语言 / Language</div>
+  <div class="card" style="display:block">
+    <div class="lang-grid" id="langGrid">
+      <button class="lang-opt" data-lang="zh-CN" data-i18n-skip><b>简体中文</b><small>zh-CN</small></button>
+      <button class="lang-opt" data-lang="zh-TW" data-i18n-skip><b>繁體中文</b><small>zh-TW</small></button>
+      <button class="lang-opt" data-lang="en" data-i18n-skip><b>English</b><small>en</small></button>
+      <button class="lang-opt" data-lang="ja" data-i18n-skip><b>日本語</b><small>ja</small></button>
+    </div>
+    <div class="lang-note">切换后所有页面一起变。没收录的句子保持原文，不会出现空白。</div>
+  </div>
+  <div class="sec-title" style="margin-top:2px">外观（三选一）</div>
+  <div class="card">
+    <div>
+      <div class="card-title">Material 3</div>
+      <div class="card-desc">主页所有组件统一切换为 Material 3 风格（圆角胶囊按钮 / 卡片列表 / 原生底栏），推荐</div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="md3Toggle">
+      <span class="slider"></span>
+    </label>
+  </div>
+  <div class="card">
+    <div>
+      <div class="card-title">液态玻璃（原「新 UI」）</div>
+      <div class="card-desc">整站启用玻璃拟态皮肤 + 彩色背景（底栏样式单独在下面设置）</div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="uiToggle">
+      <span class="slider"></span>
+    </label>
+  </div>
+  <div class="card">
+    <div>
+      <div class="card-title">旧版界面</div>
+      <div class="card-desc">回到旧版绿色界面（跳转 old-index.html）</div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="oldToggle">
+      <span class="slider"></span>
+    </label>
+  </div>
+  <div class="card">
+    <div>
+      <div class="card-title">黑夜模式</div>
+      <div class="card-desc">开启后全局切换为深色主题，写入 settings.json</div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="darkToggle">
+      <span class="slider"></span>
+    </label>
+  </div>
+  <div class="sec-title">底部导航</div>
+  <div class="card">
+    <div>
+      <div class="card-title">显示底部导航栏</div>
+      <div class="card-desc" id="dockToggleDesc">关闭后，共享空间 / 聊天室 / 下载中心收进左上角三条杠</div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="dockToggle">
+      <span class="slider"></span>
+    </label>
+  </div>
+  <div id="dockStyleBox">
+    <div class="card" style="display:block">
+      <div class="card-title">导航样式</div>
+      <div class="card-desc" style="margin-bottom:10px">只换底栏外观，页面其它部分保持原样</div>
+
+      <div class="dock-group">
+        <div class="dock-group-t">独立风格</div>
+        <div class="dock-styles">
+          <button class="dock-opt solo" data-style="m3">
+            <span class="prev prev-m3"></span><b>Material 3</b><small>安卓原生风 · 更矮更紧</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="dock-group" id="glassGroup">
+        <div class="dock-group-t">液态玻璃 <span class="lock-tip" id="glassTip">会自动切到液态玻璃</span></div>
+        <div class="dock-styles">
+          <button class="dock-opt" data-style="glass">
+            <span class="prev prev-glass"></span><b>滚木</b><small>拖动回弹 + 折射</small>
+          </button>
+          <button class="dock-opt" data-style="jelly">
+            <span class="prev prev-jelly"></span><b>果冻</b><small>拉伸 + 落位高光</small>
+          </button>
+          <button class="dock-opt" data-style="classic">
+            <span class="prev prev-classic"></span><b>经典</b><small>原磨砂玻璃</small>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="display:none">
+      <label class="switch">
+        <input type="checkbox" id="dockOnlyToggle">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="card" style="display:block">
+      <div class="card-title" style="font-size:.86rem">底栏和整站皮肤互不影响</div>
+      <div class="card-desc">Material 3 底栏在任何外观下都能用；选「滚木 / 果冻 / 经典」时，外观会自动切换到液态玻璃。</div>
+    </div>
+  </div>
+  <button class="preview-btn" id="previewBtn" onclick="location.href='index.html?glass=1'">预览新 UI 主页</button>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* 语言选择：只负责写 localStorage，具体翻译由 lang.js 在页面加载时做 */
+(function(){
+  var KEY='app_lang';
+  var grid=document.getElementById('langGrid');
+  if(!grid) return;
+  function current(){ try{ return localStorage.getItem(KEY)||'zh-CN'; }catch(e){ return 'zh-CN'; } }
+  function paint(){
+    var c=current();
+    Array.prototype.forEach.call(grid.querySelectorAll('.lang-opt'),function(b){
+      b.classList.toggle('on', b.getAttribute('data-lang')===c);
+    });
+  }
+  grid.addEventListener('click',function(e){
+    var b=e.target.closest ? e.target.closest('.lang-opt') : null;
+    if(!b) return;
+    var v=b.getAttribute('data-lang');
+    if(!v || v===current()) return;
+    try{ localStorage.setItem(KEY,v); }catch(err){}
+    if(window.CN_LANG && CN_LANG.set) CN_LANG.set(v);
+    else location.reload();
+  });
+  paint();
+})();
+</script>
+<script>
+var CLOUD_PATH='/storage/emulated/0/云网盘ye';
+var SETTINGS_PATH=CLOUD_PATH+'/settings.json';
+var md3Toggle=document.getElementById('md3Toggle');
+var uiToggle=document.getElementById('uiToggle');
+var darkToggle=document.getElementById('darkToggle');
+var oldToggle=document.getElementById('oldToggle');
+var dockToggle=document.getElementById('dockToggle');
+var dockOnlyToggle=document.getElementById('dockOnlyToggle');
+var dockOpts=document.querySelectorAll('.dock-opt');
+var dockStyleBox=document.getElementById('dockStyleBox');
+var glassGroup=document.getElementById('glassGroup');
+var glassTip=document.getElementById('glassTip');
+var dockToggleDesc=document.getElementById('dockToggleDesc');
+var GLASS_STYLES=['glass','jelly','classic'];
+
+/* 外观三选一：md3 / glass / old。旧键保留兼容，避免老版本用户掉回默认值 */
+function themeFromLocal(){
+  try{
+    var t=localStorage.getItem('app_theme');
+    if(t==='md3'||t==='glass'||t==='old') return t;
+    if(localStorage.getItem('md3_enabled')==='1') return 'md3';
+    if(localStorage.getItem('old_ui_enabled')==='1') return 'old';
+    if(localStorage.getItem('new_ui_enabled')==='1') return 'glass';
+  }catch(e){}
+  return 'md3';
+}
+var themeCur=themeFromLocal();
+var THEME_NAME={md3:'Material 3',glass:'液态玻璃',old:'旧版界面'};
+function normDockStyle(v){ if(v==='md3') return 'm3'; return (v==='glass'||v==='jelly'||v==='classic'||v==='m3')?v:'m3'; }
+var dockStyleCur=(function(){try{return normDockStyle(localStorage.getItem('dock_style'))}catch(e){return 'm3'}})();
+var previewBtn=document.getElementById('previewBtn');
+var toastEl=document.getElementById('toast');
+var toastTimer=null;
+
+function glassAllowed(){ return true; }
+/* 把当前主题刷到 html 上，三个开关永远保持可点、可读，不做禁用/置灰 */
+function paintTheme(){
+  var c=document.documentElement.classList;
+  c.toggle('md3-ui',themeCur==='md3');
+  c.toggle('glass-ui',themeCur==='glass');
+  c.toggle('old-ui',themeCur==='old');
+  md3Toggle.checked=themeCur==='md3';
+  uiToggle.checked=themeCur==='glass';
+  oldToggle.checked=themeCur==='old';
+  previewBtn.style.display=themeCur==='glass'?'block':'none';
+  if(themeCur==='old' && window.__applyOldUI) window.__applyOldUI();
+  paintDockState(true);
+}
+function paintDockOpts(){
+  // 主页那边非玻璃外观会把玻璃底栏降级成 Material 3，这里显示要跟着一致
+  var shown=dockStyleCur;
+  if(themeCur!=='glass' && GLASS_STYLES.indexOf(shown)>-1) shown='m3';
+  for(var i=0;i<dockOpts.length;i++) dockOpts[i].classList.toggle('on', dockOpts[i].dataset.style===shown);
+}
+function paintDockState(commit){
+  var on=dockToggle.checked;
+  dockStyleBox.style.display=on?'':'none';
+  dockToggleDesc.textContent=on?'底栏承载主页 / 共享 / 聊天 / 下载 / 我的':'关闭后，共享空间 / 聊天室 / 下载中心收进左上角三条杠';
+  // 玻璃底栏任何时候都能选；不是玻璃外观时给一句提示，不隐藏、不置灰
+  glassGroup.classList.remove('hide');
+  glassTip.style.display=(themeCur==='glass')?'none':'';
+  paintDockOpts();
+}
+paintDockState();
+dockOpts.forEach(function(b){
+  b.addEventListener('click', async function(){
+    dockStyleCur=b.dataset.style;
+    // 液态玻璃三种样式依赖玻璃背景，选了就顺手把外观切过去，避免“底栏好看但页面不搭”
+    if(GLASS_STYLES.indexOf(dockStyleCur)>-1 && themeCur!=='glass'){ await setTheme('glass'); }
+    paintDockState();
+    try{ localStorage.setItem('dock_style',dockStyleCur); }catch(e){}
+    var s=await readSettings(); s.dockStyle=dockStyleCur;
+    var ok=await writeSettings(s);
+    var tip=(GLASS_STYLES.indexOf(dockStyleCur)>-1 && !uiToggle.checked)?'（未开新 UI，效果会打折扣）':'';
+    toast(ok?'已切换为「'+b.querySelector('b').textContent+'」'+tip+'，返回主页查看':'已切换（配置保存失败，可能仅本机生效）');
+  });
+});
+
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.classList.remove('show')},2200)}
+
+function whenWebcatReady(cb){
+  if(window.webcat)return cb(window.webcat);
+  var n=0,t=setInterval(function(){if(window.webcat){clearInterval(t);cb(window.webcat)}else if(++n>40){clearInterval(t)}},50);
+}
+
+function applyDark(on){document.documentElement.classList.toggle('dark-mode',on)}
+
+function readSettings(){
+  return new Promise(function(resolve){
+    var done=false;
+    var finish=function(v){if(!done){done=true;resolve(v)}};
+    whenWebcatReady(function(wc){
+      wc.ext.readFile('root',SETTINGS_PATH).then(function(r){
+        var obj={};
+        try{obj=JSON.parse(r.content||'{}')}catch(e){obj={}}
+        finish(obj);
+      }).catch(function(){finish({})});
+    });
+    setTimeout(function(){finish({})},2500);
+  });
+}
+
+function writeSettings(obj){
+  return new Promise(function(resolve){
+    var done=false;
+    var finish=function(v){if(!done){done=true;resolve(v)}};
+    whenWebcatReady(function(wc){
+      wc.ext.writeFile('root',SETTINGS_PATH,JSON.stringify(obj)).then(function(){finish(true)}).catch(function(){finish(false)});
+    });
+    setTimeout(function(){finish(false)},2500);
+  });
+}
+
+async function setTheme(t){
+  if(themeCur===t){ paintTheme(); return; }
+  themeCur=t;
+  try{
+    localStorage.setItem('app_theme',t);
+    localStorage.setItem('md3_enabled',t==='md3'?'1':'0');
+    localStorage.setItem('new_ui_enabled',t==='glass'?'1':'0');
+    localStorage.setItem('old_ui_enabled',t==='old'?'1':'0');
+  }catch(e){}
+  // 切走旧版时把注入的绿色变量一并撤掉，避免残留成一片灰绿
+  if(t!=='old'){
+    var olel=document.getElementById('old-ui-theme');
+    if(olel) olel.remove();
+  }
+  paintTheme();
+  var s=await readSettings();
+  s.theme=t;
+  s.md3=(t==='md3');
+  s.newUI=(t==='glass');
+  s.oldUI=(t==='old');
+  var ok=await writeSettings(s);
+  toast(ok?('已切换为「'+THEME_NAME[t]+'」，返回主页查看'):('已切换为「'+THEME_NAME[t]+'」（配置保存失败，可能仅本页生效）'));
+}
+
+md3Toggle.addEventListener('change',function(){
+  if(!md3Toggle.checked){ md3Toggle.checked=true; toast('外观三选一，至少保留一个'); return; }
+  setTheme('md3');
+});
+uiToggle.addEventListener('change',function(){
+  if(!uiToggle.checked){ uiToggle.checked=true; setTheme('md3'); return; }
+  setTheme('glass');
+});
+oldToggle.addEventListener('change',function(){
+  if(!oldToggle.checked){ oldToggle.checked=true; setTheme('md3'); return; }
+  setTheme('old');
+});
+
+darkToggle.addEventListener('change',async function(){
+  var on=darkToggle.checked;
+  applyDark(on);
+  var s=await readSettings();
+  s.darkMode=on;
+  var ok=await writeSettings(s);
+  toast(ok?(on?'已开启黑夜模式':'已关闭黑夜模式'):'保存失败，请检查全盘文件权限');
+});
+
+dockToggle.checked=(function(){try{return localStorage.getItem('dock_enabled')!=='0'}catch(e){return true}})();
+dockOnlyToggle.checked=(function(){try{return localStorage.getItem('dock_only')==='1'}catch(e){return false}})();
+paintDockState();
+
+dockToggle.addEventListener('change',async function(){
+  var on=dockToggle.checked;
+  try{ localStorage.setItem('dock_enabled',on?'1':'0'); }catch(e){}
+  paintDockState();
+  var s=await readSettings(); s.dockEnabled=on;
+  var ok=await writeSettings(s);
+  toast(on?'已显示底部导航':'已隐藏底部导航'+(ok?'':'（配置保存失败）'));
+});
+
+dockOnlyToggle.addEventListener('change',async function(){
+  var on=dockOnlyToggle.checked;
+  try{ localStorage.setItem('dock_only',on?'1':'0'); }catch(e){}
+  paintDockState(true);
+  var s=await readSettings(); s.dockOnly=on;
+  var ok=await writeSettings(s);
+  if(on && themeCur==='glass') toast('已开启：仅替换底栏（「液态玻璃」已覆盖此项）');
+  else toast(on?'已开启：只换底栏，不改整站皮肤':(ok?'已关闭：跟随当前外观':'保存失败'));
+});
+
+/* 先按本机记录刷一次，不等 settings.json，避免打开设置页时闪一下别的皮肤 */
+paintTheme();
+
+(async function(){
+  var s=await readSettings();
+  darkToggle.checked=!!s.darkMode;
+  applyDark(!!s.darkMode);
+  // 有 app_theme 字段以它为准；老版本只有 newUI / oldUI 时按旧键推一次
+  var tv=s.theme;
+  if(tv==='md3'||tv==='glass'||tv==='old'){
+    themeCur=tv;
+  }else{
+    // settings.json 还没 theme 字段：本机已有明确记录就信本机，只有本机也没有才看旧键
+    var localT=null;
+    try{ localT=localStorage.getItem('app_theme'); }catch(e){}
+    if(localT!=='md3'&&localT!=='glass'&&localT!=='old'){
+      if(s.oldUI===true||s.oldUI===1||s.oldUI==='1'||s.oldUI==='true'||s.oldUI==='old') themeCur='old';
+      else if(s.newUI===true||s.newUI===1||s.newUI==='1'||s.newUI==='true') themeCur='glass';
+      else themeCur='md3';
+    }
+  }
+  try{
+    localStorage.setItem('app_theme',themeCur);
+    localStorage.setItem('md3_enabled',themeCur==='md3'?'1':'0');
+    localStorage.setItem('new_ui_enabled',themeCur==='glass'?'1':'0');
+    localStorage.setItem('old_ui_enabled',themeCur==='old'?'1':'0');
+  }catch(e){}
+  if(s.dockEnabled!==undefined){
+    var de=(s.dockEnabled===true||s.dockEnabled===1||s.dockEnabled==='1');
+    dockToggle.checked=de;
+    try{ localStorage.setItem('dock_enabled',de?'1':'0'); }catch(e){}
+  }
+  if(s.dockOnly!==undefined){
+    var dl=(s.dockOnly===true||s.dockOnly===1||s.dockOnly==='1');
+    dockOnlyToggle.checked=dl;
+    try{ localStorage.setItem('dock_only',dl?'1':'0'); }catch(e){}
+  }
+  if(s.dockStyle){
+    dockStyleCur=normDockStyle(s.dockStyle);
+    try{ localStorage.setItem('dock_style',dockStyleCur); }catch(e){}
+  }
+  // 老配置补上 theme 字段，主页那边就能直接读到
+  if(tv!=='md3'&&tv!=='glass'&&tv!=='old'){
+    s.theme=themeCur; s.md3=(themeCur==='md3'); s.newUI=(themeCur==='glass'); s.oldUI=(themeCur==='old');
+    writeSettings(s);
+  }
+  paintTheme();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>FEChat · 修改资料</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{--bg:#f2f5fc;--card:#fff;--text:#1e2437;--text2:#5e6a8a;--input-bg:#fff;--input-border:#e3e9f5;--line:#e3e9f5;--footer:#8d97b2;--icon-bg:rgba(255,255,255,.7);--icon-color:#5e6a8a;--ghost-bg:#f1f5ff;--ghost-border:#d9e2ff;--ghost-text:#3b6eff;--primary:#3b6eff;--primary-2:#eef3ff;--shadow:0 12px 30px -10px rgba(22,38,82,.12)}
+body.dark{--bg:#1a1e2b;--card:#262b3a;--text:#e8ecf5;--text2:#9aa5bf;--input-bg:#2f3547;--input-border:#3a4155;--line:#3a4155;--footer:#6b7590;--icon-bg:rgba(255,255,255,.08);--icon-color:#b0b9d0;--ghost-bg:#2f3547;--ghost-border:#3a4155;--ghost-text:#7b9bff;--primary-2:#2a3350;--shadow:0 12px 30px -10px rgba(0,0,0,.3)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{height:100%;overscroll-behavior:none;touch-action:pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;background:var(--bg);color:var(--text);transition:background .3s,color .3s}
+.app{height:100dvh;max-height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);transition:background .3s}
+.view{display:block;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0}
+.page{width:100%;min-height:100%;display:flex;flex-direction:column;background:var(--bg);max-width:520px;margin:0 auto;transition:background .3s}
+.m-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;flex-shrink:0;gap:8px}
+.side{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);flex:1;min-width:0}
+.brand i{font-size:1.6rem;color:var(--primary);flex-shrink:0}
+.brand h1{font-size:1.4rem;font-weight:700;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{background:var(--icon-bg);border:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:var(--icon-color);backdrop-filter:blur(4px);cursor:pointer;transition:background .15s,color .3s;flex-shrink:0}
+.icon-btn:active{background:rgba(0,0,0,.05)}
+.form-area{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 24px 32px;width:100%}
+.form-body{width:100%}
+.section-title{display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:600;color:var(--text);margin-bottom:20px;transition:color .3s}
+.section-title i{color:var(--primary);font-size:1.15rem;width:22px}
+.field{margin-bottom:18px}
+.field label{display:block;font-size:.8rem;font-weight:500;color:var(--text2);margin-bottom:8px;letter-spacing:.3px;transition:color .3s}
+.field input{width:100%;padding:15px 18px;background:var(--input-bg);border:1.5px solid var(--input-border);border-radius:16px;font-size:1rem;color:var(--text);outline:none;transition:border-color .2s,background .2s,box-shadow .2s,color .3s;font-family:inherit}
+.field input:focus{border-color:var(--primary);background:var(--input-bg);box-shadow:0 0 0 4px rgba(59,110,255,.1)}
+.field input::placeholder{color:var(--text2);font-weight:400;opacity:.7}
+.actions{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap}
+.btn{width:140px;height:52px;padding:0;border-radius:40px;border:none;font-size:1rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:transform .1s,box-shadow .2s,background .2s,color .3s,border-color .3s;font-family:inherit;letter-spacing:.3px;-webkit-user-select:none;user-select:none;flex-shrink:0}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 8px 18px -6px rgba(59,110,255,.5)}
+.btn-primary:hover{background:#2f5ce0}
+.btn-sm{height:40px;font-size:.85rem;width:auto;padding:0 18px;border-radius:20px}
+.footer-note{text-align:center;font-size:.72rem;color:var(--footer);margin-top:28px;letter-spacing:.2px;transition:color .3s}
+.footer-note b{font-weight:600;color:var(--text2)}
+.hr{height:1px;background:var(--line);margin:16px 0;transition:background .3s}
+.toast-wrap{position:fixed;bottom:30px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:999}
+.toast{background:rgba(30,36,55,.92);color:#fff;padding:10px 22px;border-radius:40px;font-size:.85rem;font-weight:500;box-shadow:0 8px 20px rgba(0,0,0,.15);backdrop-filter:blur(6px);animation:fadeInUp .2s ease;pointer-events:auto;max-width:85%;text-align:center}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.view,.btn,.icon-btn{-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="view">
+<div class="page">
+<header class="m-head"><div class="side"><button class="icon-btn" onclick="location.href='home.html'"><i class="fa-solid fa-arrow-left"></i></button></div><div class="brand"><i class="fa-solid fa-pen"></i><h1 style="font-size:1.2rem">修改资料</h1></div><div class="side"><button class="icon-btn" id="btnTheme"><i class="fa-solid fa-moon"></i></button></div></header>
+<div class="form-area">
+<div class="form-body">
+<div class="field"><label>昵称</label><div style="display:flex;gap:8px"><input type="text" id="editName" placeholder="新昵称" style="flex:1"><button class="btn btn-primary btn-sm" id="saveName" style="height:52px;border-radius:16px">保存</button></div></div>
+<div class="field"><label>QQ</label><div style="display:flex;gap:8px"><input type="text" id="editQQ" placeholder="新QQ号" style="flex:1"><button class="btn btn-primary btn-sm" id="saveQQ" style="height:52px;border-radius:16px">保存</button></div></div>
+<div class="field"><label>签名</label><div style="display:flex;gap:8px"><input type="text" id="editSign" placeholder="新签名" style="flex:1"><button class="btn btn-primary btn-sm" id="saveSign" style="height:52px;border-radius:16px">保存</button></div></div>
+<div class="field"><label>邮箱</label><div style="display:flex;gap:8px"><input type="email" id="editEmail" placeholder="新邮箱" style="flex:1"><button class="btn btn-primary btn-sm" id="saveEmail" style="height:52px;border-radius:16px">保存</button></div></div>
+<div class="hr"></div>
+<div class="field"><label>原密码</label><input type="password" id="editOldPass" placeholder="原密码"></div>
+<div class="field"><label>新密码</label><input type="password" id="editNewPass" placeholder="新密码"></div>
+<div class="actions"><button class="btn btn-primary" id="savePass"><i class="fa-solid fa-key"></i>修改密码</button></div>
+<div class="footer-note">FEChat · Developed by <b>qazyancyethereal@web-library.net</b></div>
+</div>
+</div>
+</div>
+</div>
+<div class="toast-wrap" id="toastWrap"></div>
+<script>
+(function(){
+var C={appId:'2804',account:'10001',key:'1792579441',apiBase:'https://yunju.99kpk.top/API'};
+function q(o){var p=new URLSearchParams();Object.keys(o).forEach(function(k){p.append(k,o[k])});return p.toString()}
+function req(api,params){var all=Object.assign({appid:C.appId,key:C.key},params||{});return fetch(C.apiBase+'/'+api,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:q(all)}).then(function(r){return r.json()}).catch(function(){return{code:-99,msg:'网络异常'}})}
+function toast(m){var w=document.getElementById('toastWrap');if(!w)return;w.innerHTML='';var t=document.createElement('div');t.className='toast';t.textContent=m;w.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .2s';setTimeout(function(){t.remove()},200)},2200)}
+function getUser(){try{return JSON.parse(localStorage.getItem('fechat_user')||'null')}catch(e){return null}}
+function setUser(u){try{localStorage.setItem('fechat_user',JSON.stringify(u))}catch(e){}}
+function initTheme(){var d=false;try{d=localStorage.getItem('fechat_theme')==='dark'}catch(e){}document.body.classList.toggle('dark',d);document.getElementById('btnTheme').innerHTML=d?'<i class="fa-solid fa-sun"></i>':'<i class="fa-solid fa-moon"></i>'}
+function setTheme(d){document.body.classList.toggle('dark',d);try{localStorage.setItem('fechat_theme',d?'dark':'light')}catch(e){}document.getElementById('btnTheme').innerHTML=d?'<i class="fa-solid fa-sun"></i>':'<i class="fa-solid fa-moon"></i>'}
+document.getElementById('btnTheme').addEventListener('click',function(){setTheme(!document.body.classList.contains('dark'))});
+function guardLogin(){var u=getUser();if(!u||!u.user){location.href='index.html';return null}return u}
+function loadEdit(){var u=guardLogin();if(!u)return;document.getElementById('editName').value=u.name||'';document.getElementById('editQQ').value=u.QQ||'';document.getElementById('editSign').value=u.autograph||'';document.getElementById('editEmail').value=u.email||''}
+document.getElementById('saveName').addEventListener('click',function(){var u=guardLogin();if(!u)return;var v=document.getElementById('editName').value.trim();if(!v){toast('请输入昵称');return}req('user_name.php',{user:u.user,name:v}).then(function(r){toast(r.msg||(r.code===1?'修改成功':'修改失败'));if(r.code===1){u.name=v;setUser(u)}})});
+document.getElementById('saveQQ').addEventListener('click',function(){var u=guardLogin();if(!u)return;var v=document.getElementById('editQQ').value.trim();if(!v){toast('请输入QQ');return}req('user_qq.php',{user:u.user,QQ:v}).then(function(r){toast(r.msg||(r.code===1?'修改成功':'修改失败'));if(r.code===1){u.QQ=v;setUser(u)}})});
+document.getElementById('saveSign').addEventListener('click',function(){var u=guardLogin();if(!u)return;var v=document.getElementById('editSign').value.trim();if(!v){toast('请输入签名');return}req('user_qm.php',{user:u.user,autograph:v}).then(function(r){toast(r.msg||(r.code===1?'修改成功':'修改失败'));if(r.code===1){u.autograph=v;setUser(u)}})});
+document.getElementById('saveEmail').addEventListener('click',function(){var u=guardLogin();if(!u)return;var v=document.getElementById('editEmail').value.trim();if(!v){toast('请输入邮箱');return}req('user_email.php',{user:u.user,email:v}).then(function(r){toast(r.msg||(r.code===1?'修改成功':'修改失败'));if(r.code===1){u.email=v;setUser(u)}})});
+document.getElementById('savePass').addEventListener('click',function(){var u=guardLogin();if(!u)return;var o=document.getElementById('editOldPass').value.trim(),n=document.getElementById('editNewPass').value.trim();if(!o||!n){toast('请输入原密码和新密码');return}req('user_pass.php',{user:u.user,pass:o,password:n}).then(function(r){toast(r.msg||(r.code===1?'修改成功':'修改失败'));if(r.code===1){document.getElementById('editOldPass').value='';document.getElementById('editNewPass').value=''}})});
+document.addEventListener('gesturestart',function(e){e.preventDefault()});
+document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});
+var lastTouchEnd=0;document.addEventListener('touchend',function(e){var now=Date.now();if(now-lastTouchEnd<=300)e.preventDefault();lastTouchEnd=now},false);
+initTheme();loadEdit();
+})();
+</script>
+</body>
+</html>

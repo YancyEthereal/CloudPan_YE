@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#F9F9FF">
+<title>登录 · CloudNestYE</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{
+--md-primary:#485E8E;--md-on-primary:#FFFFFF;--md-primary-container:#D8E2FF;--md-on-primary-container:#001A41;
+--md-surface:#F9F9FF;--md-surface-container:#EDEEF7;--md-surface-container-high:#E2E3EC;
+--md-on-surface:#1A1B21;--md-on-surface-variant:#44464F;--md-outline:#757780;--md-outline-variant:#C5C6D0;
+--md-error:#B3261E;--md-error-container:#F9DEDC;--md-on-error-container:#410E0B;
+--radius-xs:8px;--radius-sm:12px;--radius-md:16px;--radius-lg:28px;
+}
+html.dark-mode{
+--md-primary:#B6C5EE;--md-on-primary:#0A1B33;--md-primary-container:#2F4470;--md-on-primary-container:#D8E2FF;
+--md-surface:#121318;--md-surface-container:#1C1D24;--md-surface-container-high:#26272F;
+--md-on-surface:#E4E5EC;--md-on-surface-variant:#B9BBC6;--md-outline:#8E909A;--md-outline-variant:#3A3C45;
+--md-error:#F2B8B5;--md-error-container:#8C1D18;--md-on-error-container:#F9DEDC;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-y}
+body{font-family:"Roboto","Noto Sans SC",system-ui,-apple-system,sans-serif;background:var(--md-surface);color:var(--md-on-surface);position:fixed;inset:0;padding-top:env(safe-area-inset-top);display:flex;align-items:center;justify-content:center}
+.page{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:24px;display:flex;align-items:center;justify-content:center;z-index:10}
+.box{width:100%;max-width:380px;background:var(--md-surface-container);border:none;border-radius:var(--radius-md);padding:28px 24px;display:flex;flex-direction:column}
+h1{font-size:1.15rem;text-align:center;font-weight:600;margin-bottom:6px;color:var(--md-on-surface)}
+p.sub{font-size:.8rem;color:var(--md-on-surface-variant);text-align:center;margin-bottom:20px}
+.tabs{display:flex;gap:6px;background:var(--md-surface-container-high);padding:4px;border-radius:var(--radius-lg);margin-bottom:20px}
+.tabs button{flex:1;border:none;background:transparent;color:var(--md-on-surface-variant);padding:10px;border-radius:var(--radius-sm);font-weight:500;font-size:.84rem;cursor:pointer;font-family:inherit;transition:.15s}
+.tabs button.on{background:var(--md-primary);color:var(--md-on-primary)}
+label{font-size:.74rem;font-weight:500;color:var(--md-on-surface-variant);display:block;margin:0 0 4px 2px}
+input[type="text"],input[type="password"],input[type="email"]{width:100%;padding:14px;border:none;border-radius:var(--radius-xs);font-size:.9rem;background:var(--md-surface-container-high);color:var(--md-on-surface);outline:none;margin-bottom:12px;font-family:inherit}
+input[type="text"]:focus,input[type="password"]:focus,input[type="email"]:focus{box-shadow:0 0 0 2px var(--md-primary)}
+.btn{width:100%;border:none;border-radius:var(--radius-lg);padding:14px;font-size:.9rem;font-weight:500;background:var(--md-primary);color:var(--md-on-primary);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .1s;font-family:inherit}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:var(--md-primary-container);color:var(--md-on-primary-container)}
+.tip{font-size:.76rem;color:var(--md-error);min-height:18px;text-align:center;margin-bottom:6px;line-height:1.5}
+.agree{display:flex;align-items:flex-start;gap:8px;font-size:.74rem;color:var(--md-on-surface-variant);line-height:1.55;margin-bottom:12px}
+.agree input{margin-top:2px;width:16px;height:16px;accent-color:var(--md-primary);flex:none}
+.agree a{color:var(--md-primary);text-decoration:none;font-weight:500}
+.promise{font-size:.72rem;color:var(--md-on-primary-container);text-align:center;margin-top:16px;line-height:1.6;background:var(--md-primary-container);padding:10px;border-radius:var(--radius-sm)}
+.back{position:fixed;left:16px;top:calc(16px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:none;background:var(--md-surface-container-high);color:var(--md-on-surface-variant);display:grid;place-items:center;cursor:pointer;z-index:20;transition:background .15s}
+.back:active{background:var(--md-surface-container)}
+.row2{display:flex;gap:8px;margin-bottom:12px}
+.row2 input{margin-bottom:0}
+.forgot{text-align:right;margin:-4px 0 10px}
+.forgot a{font-size:.74rem;color:var(--md-primary);text-decoration:none;font-weight:500}
+/* 右上角语言切换：登录 / 注册 / 找回密码三种状态都在 */
+.lang-fab{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:none;background:var(--md-surface-container-high);color:var(--md-on-surface-variant);display:grid;place-items:center;cursor:pointer;z-index:20;font-size:1rem;transition:background .15s}
+.lang-fab:active{background:var(--md-surface-container)}
+.lang-menu{position:fixed;right:14px;top:calc(66px + env(safe-area-inset-top));z-index:30;background:var(--md-surface-container);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px;display:none;min-width:158px;max-width:calc(100vw - 28px)}
+.lang-menu.show{display:block}
+.lang-menu button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:none;border-radius:10px;background:transparent;color:var(--md-on-surface);font-family:inherit;font-size:.85rem;cursor:pointer;text-align:left}
+.lang-menu button:active{background:var(--md-surface-container-high)}
+.lang-menu button.on{background:var(--md-primary);color:var(--md-on-primary)}
+.lang-menu small{font-size:.64rem;opacity:.66;letter-spacing:.06em;flex:none}
+html.dark-mode .lang-menu{box-shadow:0 12px 32px rgba(0,0,0,.5)}
+</style>
+<script src="lang.js"></script>
+</head>
+<body>
+<button class="back" onclick="location.href='index.html'"><i class="fa-solid fa-arrow-left"></i></button>
+<button class="lang-fab" id="langFab" type="button" aria-label="语言 / Language"><i class="fa-solid fa-language"></i></button>
+<div class="lang-menu" id="langMenu">
+<button type="button" data-lang="zh-CN" data-i18n-skip>简体中文<small>ZH</small></button>
+<button type="button" data-lang="zh-TW" data-i18n-skip>繁體中文<small>TW</small></button>
+<button type="button" data-lang="en" data-i18n-skip>English<small>EN</small></button>
+<button type="button" data-lang="ja" data-i18n-skip>日本語<small>JA</small></button>
+</div>
+<div class="page">
+<div class="box">
+<h1 id="pageTitle">登录 CloudNestYE</h1>
+<p class="sub" id="pageSub">输入账号密码进入私人空间</p>
+
+<div class="tabs">
+<button id="tabLogin" class="on" onclick="switchMode('login')">登录</button>
+<button id="tabRegister" onclick="switchMode('register')">注册</button>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<div id="loginFields">
+<label>账号</label>
+<input id="loginUser" type="text" placeholder="请输入账号" autocomplete="username">
+<label>密码</label>
+<input id="loginPass" type="password" placeholder="请输入密码" autocomplete="current-password">
+<div class="forgot"><a href="javascript:;" onclick="switchMode('forgot')">忘记密码？</a></div>
+<button class="btn" id="loginOk"><i class="fa-solid fa-right-to-bracket"></i> 登录</button>
+</div>
+
+<div id="registerFields" style="display:none">
+<label>账号</label>
+<input id="regUser" type="text" placeholder="登录账号（必填）">
+<label>密码</label>
+<input id="regPass" type="password" placeholder="密码（必填）">
+<label>昵称</label>
+<input id="regName" type="text" placeholder="昵称（必填）">
+<label>QQ</label>
+<input id="regQQ" type="text" placeholder="QQ号（必填）">
+<label>邮箱</label>
+<input id="regEmail" type="email" placeholder="邮箱（必填，用于找回密码）">
+<div class="agree">
+<input type="checkbox" id="agree">
+<label for="agree" style="font-weight:400;margin:0;font-size:.74rem;color:var(--md-on-surface-variant)">
+我已阅读并同意
+<a href="PRIVATESPACE/用户协议.html" target="_blank">《用户协议》</a>和
+<a href="PRIVATESPACE/隐私协议.html" target="_blank">《隐私协议》</a>
+</label>
+</div>
+<button class="btn" id="regOk"><i class="fa-solid fa-user-plus"></i> 注册</button>
+</div>
+
+<div id="forgotFields" style="display:none">
+<label>注册邮箱</label>
+<input id="forgotEmail" type="email" placeholder="请输入注册时使用的邮箱">
+<button class="btn" id="forgotOk"><i class="fa-solid fa-envelope"></i> 找回密码</button>
+<div style="margin-top:10px"><button class="btn ghost" onclick="switchMode('login')"><i class="fa-solid fa-arrow-left"></i> 返回登录</button></div>
+</div>
+
+<div class="promise">
+<i class="fa-solid fa-shield-halved"></i> 我们承诺不会泄露你的账号信息
+</div>
+</div>
+</div>
+
+<script>
+const API = {
+  appid: '2804',
+  key: '1792579441',
+  base: 'https://yunju.99kpk.top/API/'
+};
+const $ = s => document.querySelector(s);
+let mode = 'login';
+
+function tip(m, ok){
+  const el = $('#tip');
+  el.textContent = m || '';
+  el.style.color = ok ? 'var(--md-primary)' : 'var(--md-error)';
+}
+
+async function apiPost(file, form){
+  const fd = new FormData();
+  Object.keys(form||{}).forEach(k=>fd.append(k, form[k]));
+  fd.append('appid', API.appid);
+  fd.append('key', API.key);
+  const r = await fetch(API.base+file, { method:'POST', body: fd });
+  return await r.json();
+}
+
+function switchMode(m){
+  mode = m;
+  $('#tabLogin').classList.toggle('on', m==='login' || m==='forgot');
+  $('#tabRegister').classList.toggle('on', m==='register');
+  $('#loginFields').style.display = m==='login' ? 'block' : 'none';
+  $('#registerFields').style.display = m==='register' ? 'block' : 'none';
+  $('#forgotFields').style.display = m==='forgot' ? 'block' : 'none';
+  $('#pageTitle').textContent = m==='login' ? '登录 CloudNestYE' : (m==='register' ? '注册 CloudNestYE' : '找回密码');
+  $('#pageSub').textContent = m==='login' ? '输入账号密码进入私人空间' : (m==='register' ? '填写信息创建新账号' : '通过注册邮箱找回密码');
+  tip('');
+}
+
+async function doLogin(){
+  const user = $('#loginUser').value.trim();
+  const pass = $('#loginPass').value.trim();
+  if(!user || !pass){ tip('请填写账号和密码'); return; }
+  $('#loginOk').disabled = true;
+  tip('');
+  try {
+    const d = await apiPost('user_dl.php', { user, pass });
+    if(String(d.code) === '1'){
+      const data = {
+        user: user,
+        name: d.name || user,
+        QQ: d.QQ || '',
+        email: d.email || '',
+        coin: d.coin,
+        autograph: d.autograph || '',
+        sign: d.sign === true || d.sign === 'true',
+        time: d.time,
+        vip: d.vip === true || d.vip === 'true',
+        viptime: d.viptime,
+        exp: d.exp,
+        level: d.level
+      };
+      localStorage.setItem('currentUser', JSON.stringify(data));
+      location.href = 'index.html';
+    } else {
+      tip(d.msg || '登录失败');
+      $('#loginOk').disabled = false;
+    }
+  } catch(e){
+    tip('网络错误，请稍后再试');
+    $('#loginOk').disabled = false;
+  }
+}
+
+async function doRegister(){
+  const user = $('#regUser').value.trim();
+  const pass = $('#regPass').value.trim();
+  const name = $('#regName').value.trim();
+  const QQ = $('#regQQ').value.trim();
+  const email = $('#regEmail').value.trim();
+  if(!user || !pass || !name || !QQ || !email){ tip('请完整填写所有必填项'); return; }
+  if(pass.length < 6){ tip('密码至少6位'); return; }
+  var RESERVED = /admin|administrator|root|system|official|管理员|官方/i;
+  if(RESERVED.test(user)){ tip('账号里不能包含 admin / root / 管理员 这类字样，换一个吧'); return; }
+  if(RESERVED.test(name)){ tip('昵称里不能包含 admin / root / 管理员 这类字样，换一个吧'); return; }
+  if(user === '3869810267'){ tip('这个账号已被占用，换一个吧'); return; }
+  if(user.length < 3 || user.length > 20){ tip('账号长度需要 3～20 个字符'); return; }
+  if(!/[a-zA-Z0-9_\u4e00-\u9fa5]/.test(user)){ tip('账号只能用字母、数字、下划线或中文'); return; }
+  if(!$('#agree').checked){ tip('请先勾选同意用户协议和隐私协议'); return; }
+  $('#regOk').disabled = true;
+  tip('');
+  try {
+    const d = await apiPost('user_bzc.php', { user, pass, name, QQ, email });
+    if(String(d.code) === '1'){
+      tip('注册成功，正在登录...', true);
+      const d2 = await apiPost('user_dl.php', { user, pass });
+      if(String(d2.code) === '1'){
+        const data = {
+          user: user,
+          name: d2.name || name,
+          QQ: d2.QQ || QQ,
+          email: d2.email || email,
+          coin: d2.coin,
+          autograph: d2.autograph || '',
+          sign: d2.sign === true || d2.sign === 'true',
+          time: d2.time,
+          vip: d2.vip === true || d2.vip === 'true',
+          viptime: d2.viptime,
+          exp: d2.exp,
+          level: d2.level
+        };
+        localStorage.setItem('currentUser', JSON.stringify(data));
+        location.href = 'index.html';
+      } else {
+        tip('注册成功，请手动登录');
+        switchMode('login');
+        $('#loginUser').value = user;
+        $('#regOk').disabled = false;
+      }
+    } else {
+      tip(d.msg || '注册失败');
+      $('#regOk').disabled = false;
+    }
+  } catch(e){
+    tip('网络错误，请稍后再试');
+    $('#regOk').disabled = false;
+  }
+}
+
+async function doForgot(){
+  const email = $('#forgotEmail').value.trim();
+  if(!email){ tip('请输入注册邮箱'); return; }
+  $('#forgotOk').disabled = true;
+  tip('');
+  try {
+    const d = await apiPost('user_zhmm.php', { email });
+    if(String(d.code) === '1'){
+      tip(d.msg || '密码已发送到你的邮箱', true);
+    } else {
+      tip(d.msg || '找回失败');
+    }
+  } catch(e){
+    tip('网络错误，请稍后再试');
+  } finally {
+    $('#forgotOk').disabled = false;
+  }
+}
+
+$('#loginOk').addEventListener('click', doLogin);
+$('#regOk').addEventListener('click', doRegister);
+$('#forgotOk').addEventListener('click', doForgot);
+$('#loginPass').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+
+/* 右上角语言切换 */
+(function(){
+  const fab = document.getElementById('langFab');
+  const menu = document.getElementById('langMenu');
+  if(!fab || !menu) return;
+  const cur = (window.CN_LANG && window.CN_LANG.code) || 'zh-CN';
+  menu.querySelectorAll('button[data-lang]').forEach(function(b){
+    const code = b.getAttribute('data-lang');
+    b.classList.toggle('on', code === cur);
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      if(window.CN_LANG && window.CN_LANG.set){ window.CN_LANG.set(code); }
+      else { try { localStorage.setItem('app_lang', code); } catch(err){} location.reload(); }
+    });
+  });
+  fab.addEventListener('click', function(e){
+    e.stopPropagation();
+    menu.classList.toggle('show');
+  });
+  document.addEventListener('click', function(){ menu.classList.remove('show'); });
+  window.addEventListener('scroll', function(){ menu.classList.remove('show'); }, { passive:true });
+})();
+</script>
+</body>
+</html>

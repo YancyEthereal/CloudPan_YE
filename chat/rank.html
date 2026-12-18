@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>FEChat · 排行榜</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{--bg:#f2f5fc;--card:#fff;--text:#1e2437;--text2:#5e6a8a;--input-bg:#fff;--input-border:#e3e9f5;--line:#e3e9f5;--footer:#8d97b2;--icon-bg:rgba(255,255,255,.7);--icon-color:#5e6a8a;--ghost-bg:#f1f5ff;--ghost-border:#d9e2ff;--ghost-text:#3b6eff;--primary:#3b6eff;--primary-2:#eef3ff;--shadow:0 12px 30px -10px rgba(22,38,82,.12)}
+body.dark{--bg:#1a1e2b;--card:#262b3a;--text:#e8ecf5;--text2:#9aa5bf;--input-bg:#2f3547;--input-border:#3a4155;--line:#3a4155;--footer:#6b7590;--icon-bg:rgba(255,255,255,.08);--icon-color:#b0b9d0;--ghost-bg:#2f3547;--ghost-border:#3a4155;--ghost-text:#7b9bff;--primary-2:#2a3350;--shadow:0 12px 30px -10px rgba(0,0,0,.3)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{height:100%;overscroll-behavior:none;touch-action:pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;background:var(--bg);color:var(--text);transition:background .3s,color .3s}
+.app{height:100dvh;max-height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);transition:background .3s}
+.view{display:block;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0}
+.page{width:100%;min-height:100%;display:flex;flex-direction:column;background:var(--bg);max-width:520px;margin:0 auto;transition:background .3s}
+.m-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;flex-shrink:0;gap:8px}
+.side{width:44px;height:44px;flex-shrink:0;display:flex;align-items:center;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);flex:1;min-width:0}
+.brand i{font-size:1.6rem;color:var(--primary);flex-shrink:0}
+.brand h1{font-size:1.4rem;font-weight:700;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{background:var(--icon-bg);border:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:var(--icon-color);backdrop-filter:blur(4px);cursor:pointer;transition:background .15s,color .3s;flex-shrink:0}
+.icon-btn:active{background:rgba(0,0,0,.05)}
+.list{display:flex;flex-direction:column;gap:8px;padding:0 20px 20px}
+.list-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer;transition:background .15s,border-color .3s}
+.list-item:active{background:var(--bg)}
+.list-item .rank{width:28px;height:28px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:var(--text2);flex-shrink:0}
+.list-item .rank.top1{background:linear-gradient(135deg,#ffd966,#f5a623);color:#5a3a00}
+.list-item .rank.top2{background:linear-gradient(135deg,#e0e6f0,#b0b9d0);color:#3a4155}
+.list-item .rank.top3{background:linear-gradient(135deg,#f0c8a0,#c08850);color:#4a2a00}
+.list-item .info{flex:1;min-width:0}
+.list-item .info b{display:block;font-size:.9rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-item .info small{font-size:.72rem;color:var(--text2)}
+.list-item .val{font-size:.85rem;font-weight:700;color:var(--primary);flex-shrink:0}
+.tab-bar{display:flex;gap:8px;padding:0 20px 12px;overflow-x:auto;flex-shrink:0}
+.tab-bar::-webkit-scrollbar{display:none}
+.tab-bar .tab{padding:8px 16px;border-radius:20px;font-size:.82rem;font-weight:600;background:var(--ghost-bg);color:var(--ghost-text);border:1.5px solid var(--ghost-border);cursor:pointer;white-space:nowrap;transition:background .15s,color .3s;flex-shrink:0}
+.tab-bar .tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--text2);font-size:.85rem;padding:40px 0;text-align:center}
+.empty i{font-size:2rem;opacity:.5}
+.footer-note{text-align:center;font-size:.72rem;color:var(--footer);margin-top:28px;letter-spacing:.2px;transition:color .3s}
+.footer-note b{font-weight:600;color:var(--text2)}
+.toast-wrap{position:fixed;bottom:30px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:999}
+.toast{background:rgba(30,36,55,.92);color:#fff;padding:10px 22px;border-radius:40px;font-size:.85rem;font-weight:500;box-shadow:0 8px 20px rgba(0,0,0,.15);backdrop-filter:blur(6px);animation:fadeInUp .2s ease;pointer-events:auto;max-width:85%;text-align:center}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.view,.icon-btn{-webkit-user-select:none;user-select:none}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="view">
+<div class="page">
+<header class="m-head"><div class="side"><button class="icon-btn" onclick="location.href='home.html'"><i class="fa-solid fa-arrow-left"></i></button></div><div class="brand"><i class="fa-solid fa-trophy"></i><h1 style="font-size:1.2rem">排行榜</h1></div><div class="side"><button class="icon-btn" id="btnTheme"><i class="fa-solid fa-moon"></i></button></div></header>
+<div class="tab-bar">
+<div class="tab active" data-rank="level">等级</div>
+<div class="tab" data-rank="exp">经验</div>
+<div class="tab" data-rank="coin">金币</div>
+<div class="tab" data-rank="vip">会员</div>
+</div>
+<div id="rankList" class="list"><div class="empty"><i class="fa-solid fa-spinner fa-spin"></i>加载中…</div></div>
+<div class="footer-note">FEChat · Developed by <b>qazyancyethereal@web-library.net</b></div>
+</div>
+</div>
+</div>
+<div class="toast-wrap" id="toastWrap"></div>
+<script>
+(function(){
+var C={appId:'2804',account:'10001',key:'1792579441',apiBase:'https://yunju.99kpk.top/API'};
+function q(o){var p=new URLSearchParams();Object.keys(o).forEach(function(k){p.append(k,o[k])});return p.toString()}
+function req(api,params){var all=Object.assign({appid:C.appId,key:C.key},params||{});return fetch(C.apiBase+'/'+api,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:q(all)}).then(function(r){return r.json()}).catch(function(){return{code:-99,msg:'网络异常'}})}
+function toast(m){var w=document.getElementById('toastWrap');if(!w)return;w.innerHTML='';var t=document.createElement('div');t.className='toast';t.textContent=m;w.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .2s';setTimeout(function(){t.remove()},200)},2200)}
+function initTheme(){var d=false;try{d=localStorage.getItem('fechat_theme')==='dark'}catch(e){}document.body.classList.toggle('dark',d);document.getElementById('btnTheme').innerHTML=d?'<i class="fa-solid fa-sun"></i>':'<i class="fa-solid fa-moon"></i>'}
+function setTheme(d){document.body.classList.toggle('dark',d);try{localStorage.setItem('fechat_theme',d?'dark':'light')}catch(e){}document.getElementById('btnTheme').innerHTML=d?'<i class="fa-solid fa-sun"></i>':'<i class="fa-solid fa-moon"></i>'}
+document.getElementById('btnTheme').addEventListener('click',function(){setTheme(!document.body.classList.contains('dark'))});
+var rankType='level';
+document.querySelectorAll('.tab-bar .tab').forEach(function(t){
+t.addEventListener('click',function(){
+document.querySelectorAll('.tab-bar .tab').forEach(function(x){x.classList.remove('active')});
+t.classList.add('active');rankType=t.getAttribute('data-rank');loadRank(rankType)
+})
+});
+function loadRank(type){
+var box=document.getElementById('rankList');
+box.innerHTML='<div class="empty"><i class="fa-solid fa-spinner fa-spin"></i>加载中…</div>';
+var api={level:'user_djlist.php',exp:'user_jylist.php',coin:'user_jblist.php',vip:'user_hylist.php'}[type];
+req(api,{}).then(function(r){
+if(r.code!==1&&r.code!=='1'){box.innerHTML='<div class="empty"><i class="fa-solid fa-circle-exclamation"></i>'+(r.msg||'加载失败')+'</div>';return}
+var list=r.list||[];
+if(!list.length){box.innerHTML='<div class="empty"><i class="fa-solid fa-inbox"></i>暂无数据</div>';return}
+box.innerHTML='';
+list.forEach(function(it){
+var div=document.createElement('div');div.className='list-item';
+var rk=document.createElement('div');rk.className='rank'+(it.rank_tag===1?' top1':it.rank_tag===2?' top2':it.rank_tag===3?' top3':'');rk.textContent=it.rank;
+var info=document.createElement('div');info.className='info';
+var b=document.createElement('b');b.textContent=it.name||it.user;
+var sm=document.createElement('small');sm.textContent='账号 '+it.user;
+info.appendChild(b);info.appendChild(sm);
+var val=document.createElement('div');val.className='val';
+if(type==='level')val.textContent='Lv.'+it.level;
+else if(type==='exp')val.textContent=it.exp;
+else if(type==='coin')val.textContent=it.coin;
+else if(type==='vip')val.textContent=it.remain_day+'天';
+div.appendChild(rk);div.appendChild(info);div.appendChild(val);
+div.onclick=function(){location.href='profile.html?user='+encodeURIComponent(it.user)};
+box.appendChild(div)
+})
+})
+}
+document.addEventListener('gesturestart',function(e){e.preventDefault()});
+document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});
+var lastTouchEnd=0;document.addEventListener('touchend',function(e){var now=Date.now();if(now-lastTouchEnd<=300)e.preventDefault();lastTouchEnd=now},false);
+initTheme();loadRank('level');
+})();
+</script>
+</body>
+</html>

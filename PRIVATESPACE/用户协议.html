@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#F9F9FF">
+<title>用户协议</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{
+--md-primary:#485E8E;--md-on-primary:#FFFFFF;--md-primary-container:#D8E2FF;--md-on-primary-container:#001A41;
+--md-surface:#F9F9FF;--md-surface-container:#EDEEF7;--md-surface-container-high:#E2E3EC;
+--md-on-surface:#1A1B21;--md-on-surface-variant:#44464F;--md-outline:#757780;--md-outline-variant:#C5C6D0;
+--radius-xs:8px;--radius-sm:12px;--radius-md:16px;--radius-lg:28px;
+}
+html.dark-mode{
+--md-primary:#B6C5EE;--md-on-primary:#0A1B33;--md-primary-container:#2F4470;--md-on-primary-container:#D8E2FF;
+--md-surface:#121318;--md-surface-container:#1C1D24;--md-surface-container-high:#26272F;
+--md-on-surface:#E4E5EC;--md-on-surface-variant:#B9BBC6;--md-outline:#8E909A;--md-outline-variant:#3A3C45;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-y}
+body{font-family:"Roboto","Noto Sans SC",system-ui,-apple-system,sans-serif;background:var(--md-surface);color:var(--md-on-surface);position:fixed;inset:0;padding-top:env(safe-area-inset-top)}
+.page{position:fixed;inset:0;padding:12px 14px 24px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:10}
+.back{position:fixed;left:16px;top:calc(16px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:none;background:var(--md-surface-container-high);color:var(--md-on-surface-variant);display:grid;place-items:center;cursor:pointer;z-index:20;transition:background .15s}
+.back:active{background:var(--md-surface-container)}
+.wrap{max-width:680px;margin:0 auto;width:100%}
+h1{font-size:1.2rem;font-weight:600;text-align:center;margin:20px 0 6px;color:var(--md-on-surface)}
+.meta{font-size:.72rem;color:var(--md-on-surface-variant);text-align:center;margin-bottom:20px}
+.card{background:var(--md-surface-container);border:none;border-radius:var(--radius-md);padding:20px 18px}
+.loading{text-align:center;padding:40px 20px;color:var(--md-on-surface-variant);font-size:.86rem}
+.loading i{font-size:2rem;color:var(--md-outline-variant);display:block;margin-bottom:12px}
+.rich-content{font-size:.86rem;line-height:1.8;color:var(--md-on-surface-variant);white-space:pre-wrap;word-wrap:break-word}
+.rich-content h2{font-size:.95rem;font-weight:600;color:var(--md-primary);margin:18px 0 8px}
+.rich-content h2:first-child{margin-top:0}
+.rich-content p{font-size:.84rem;color:var(--md-on-surface-variant);margin-bottom:10px}
+.rich-content ul{padding-left:20px;margin-bottom:10px}
+.rich-content li{font-size:.84rem;color:var(--md-on-surface-variant);margin-bottom:6px}
+.rich-content a{color:var(--md-primary);font-weight:500;text-decoration:none}
+.foot{text-align:center;font-size:.74rem;color:var(--md-on-surface-variant);margin-top:20px}
+.foot a{color:var(--md-primary);text-decoration:none;font-weight:500}
+.feedback-link{display:inline-flex;align-items:center;gap:6px;font-size:.7rem;color:var(--md-on-surface-variant);background:var(--md-surface-container-high);padding:6px 14px;border-radius:var(--radius-lg);text-decoration:none;margin-top:10px}
+.feedback-link:active{background:var(--md-surface-container)}
+</style>
+</head>
+<body>
+<button class="back" onclick="history.length>1?history.back():location.href='../login.html'"><i class="fa-solid fa-arrow-left"></i></button>
+<div class="page">
+<div class="wrap">
+<h1>用户协议</h1>
+<div class="meta">CloudPan · 最后更新：2026年</div>
+<div class="card">
+<div class="loading" id="loading"><i class="fa-solid fa-spinner fa-spin"></i>加载中...</div>
+<div class="rich-content" id="content" style="display:none"></div>
+</div>
+<div class="foot">© CloudPan · <a href="隐私协议.html">查看隐私协议</a><br><a href="反馈.html" class="feedback-link"><i class="fa-regular fa-comment-dots"></i> 反馈</a></div>
+</div>
+</div>
+
+<script>
+const API = 'https://yuju.99kpk.top:81/doc/visit.php?appid=2804&id=6892412a301c';
+const $ = s => document.querySelector(s);
+
+function parseRichText(text) {
+    if (!text) return '<p>暂无内容</p>';
+    let html = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    html = html.replace(/\[size=(\d+)\](.*?)\[\/size\]/g, '<span style="font-size:$1px">$2</span>');
+    html = html.replace(/\[color=(#?[a-zA-Z0-9]+)\](.*?)\[\/color\]/g, '<span style="color:$1">$2</span>');
+    const imgRegex = /(https?:\/\/[^\s]+?\.(?:png|jpg|jpeg|gif|webp))/gi;
+    html = html.replace(imgRegex, '<img src="$1" style="max-width:100%;border-radius:8px;margin-top:8px">');
+    const linkRegex = /(https?:\/\/[^\s<]+)/g;
+    html = html.replace(linkRegex, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+    html = html.replace(/\n/g, '<br>');
+    return html;
+}
+
+async function loadContent() {
+    const loadingEl = $('#loading');
+    const contentEl = $('#content');
+    try {
+        const res = await fetch(API);
+        const text = await res.text();
+        let data;
+        try { data = JSON.parse(text); } catch (e) { data = null; }
+        let content = '';
+        if (data) {
+            content = data.content || data.data || data.text || data.html || '';
+            if (typeof content === 'object') content = JSON.stringify(content);
+        } else {
+            content = text;
+        }
+        contentEl.innerHTML = parseRichText(content && content.trim() ? content : '暂无内容');
+        loadingEl.style.display = 'none';
+        contentEl.style.display = 'block';
+    } catch (e) {
+        contentEl.innerHTML = parseRichText('加载云端协议失败，请检查网络后重试。');
+        loadingEl.style.display = 'none';
+        contentEl.style.display = 'block';
+    }
+}
+
+loadContent();
+</script>
+</body>
+</html>

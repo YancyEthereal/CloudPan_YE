@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+    <meta name="theme-color" content="#F7F8FC">
+    <title>任命管理员 · CloudNestYE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root {
+            --md-primary: #485E8E;
+            --md-primary-2: #5A72A6;
+            --md-primary-deep: #33456B;
+            --md-on-primary: #FFFFFF;
+            --md-primary-container: #E3E9F7;
+            --md-on-primary-container: #1B2A4A;
+            --md-surface: #F5F6FB;
+            --md-surface-container: #FFFFFF;
+            --md-surface-container-high: #EDEFF6;
+            --md-on-surface: #171923;
+            --md-on-surface-variant: #5A6072;
+            --md-outline: #B9BECD;
+            --md-outline-variant: #E6E8F0;
+            --md-error: #B3261E;
+            --md-error-container: #F9DEDC;
+            --md-ok: #1D7A4C;
+            --md-ok-container: #DCF3E5;
+            --md-warn: #8A5A00;
+            --md-warn-container: #FBEECB;
+            --radius-xs: 10px;
+            --radius-sm: 14px;
+            --radius-md: 18px;
+            --radius-lg: 24px;
+            --shadow-1: 0 1px 2px rgba(20, 30, 60, .04), 0 6px 20px -8px rgba(20, 30, 60, .14);
+        }
+
+        html.dark-mode {
+            --md-primary: #8FA5DA;
+            --md-primary-2: #A3B5E0;
+            --md-primary-deep: #6E86C2;
+            --md-on-primary: #0B1224;
+            --md-primary-container: #27314C;
+            --md-on-primary-container: #D7E0F6;
+            --md-surface: #0F1117;
+            --md-surface-container: #191C24;
+            --md-surface-container-high: #232732;
+            --md-on-surface: #E8EAF2;
+            --md-on-surface-variant: #9AA1B4;
+            --md-outline: #3A3F4E;
+            --md-outline-variant: #2A2E3A;
+            --md-error: #F2B8B5;
+            --md-error-container: #43201F;
+            --md-ok: #6EE7A0;
+            --md-ok-container: #12301F;
+            --md-warn: #F3C969;
+            --md-warn-container: #33280E;
+            --shadow-1: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px -8px rgba(0, 0, 0, .5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: "Roboto", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+            background: var(--md-surface);
+            color: var(--md-on-surface);
+            min-height: 100vh;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: calc(24px + env(safe-area-inset-bottom));
+            transition: background .3s, color .3s;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px 6px;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: var(--md-surface);
+        }
+
+        .round-btn {
+            width: 40px;
+            height: 40px;
+            flex: none;
+            border-radius: 14px;
+            border: 1px solid var(--md-outline-variant);
+            background: var(--md-surface-container);
+            color: var(--md-on-surface);
+            display: grid;
+            place-items: center;
+            font-size: .92rem;
+            cursor: pointer;
+        }
+
+        .round-btn:active {
+            transform: scale(.93);
+        }
+
+        .topbar .tt {
+            flex: 1;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .who {
+            font-size: .62rem;
+            color: var(--md-on-surface-variant);
+            text-align: center;
+            padding: 0 16px 8px;
+        }
+
+        .wrap {
+            padding: 0 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .card {
+            background: var(--md-surface-container);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            box-shadow: var(--shadow-1);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card h3 {
+            font-size: .88rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card h3 i {
+            color: var(--md-primary);
+        }
+
+        .card h3 .sub {
+            font-size: .66rem;
+            font-weight: 500;
+            color: var(--md-on-surface-variant);
+            margin-left: auto;
+        }
+
+        .hint {
+            font-size: .66rem;
+            color: var(--md-on-surface-variant);
+            line-height: 1.55;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-family: inherit;
+            font-size: .74rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: var(--md-primary);
+            color: var(--md-on-primary);
+            white-space: nowrap;
+            flex: none;
+        }
+
+        .btn:active {
+            transform: scale(.96);
+        }
+
+        .btn.ghost {
+            background: var(--md-surface-container-high);
+            color: var(--md-on-surface);
+        }
+
+        .btn.danger {
+            background: var(--md-error-container);
+            color: var(--md-error);
+        }
+
+        .btn.ok {
+            background: var(--md-ok-container);
+            color: var(--md-ok);
+        }
+
+        .btn.sm {
+            padding: 6px 11px;
+            font-size: .7rem;
+        }
+
+        .btn:disabled {
+            opacity: .5;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: .6rem;
+            font-weight: 700;
+        }
+
+        .pill.ok {
+            background: var(--md-ok-container);
+            color: var(--md-ok);
+        }
+
+        .pill.wait {
+            background: var(--md-warn-container);
+            color: var(--md-warn);
+        }
+
+        .pill.rej {
+            background: var(--md-error-container);
+            color: var(--md-error);
+        }
+
+        .pill.mute {
+            background: var(--md-surface-container-high);
+            color: var(--md-on-surface-variant);
+        }
+
+        .empty {
+            text-align: center;
+            padding: 34px 10px;
+            color: var(--md-on-surface-variant);
+            font-size: .78rem;
+        }
+
+        .empty i {
+            display: block;
+            font-size: 1.6rem;
+            opacity: .4;
+            margin-bottom: 8px;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2.5px solid var(--md-outline-variant);
+            border-top-color: var(--md-primary);
+            animation: spin .8s linear infinite;
+            margin: 24px auto;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(28px + env(safe-area-inset-bottom));
+            transform: translate(-50%, 16px);
+            z-index: 5000;
+            padding: 11px 20px;
+            border-radius: 999px;
+            background: rgba(28, 32, 44, .94);
+            color: #fff;
+            font-size: .78rem;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: .2s;
+            max-width: 86%;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .tipbox {
+            padding: 11px 13px;
+            border-radius: 12px;
+            background: var(--md-warn-container);
+            color: var(--md-warn);
+            font-size: .72rem;
+            line-height: 1.6;
+        }
+
+        .user-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-top: 1px solid var(--md-outline-variant);
+        }
+
+        .user-row:first-of-type {
+            border-top: none;
+        }
+
+        .user-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--md-primary-container);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--md-primary);
+            flex: none;
+            overflow: hidden;
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-info .uname {
+            font-size: .84rem;
+            font-weight: 600;
+            line-height: 1.35;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-info .umeta {
+            font-size: .66rem;
+            color: var(--md-on-surface-variant);
+            margin-top: 3px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .user-info .umeta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        #gate {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: var(--md-surface);
+            display: grid;
+            place-items: center;
+        }
+
+        #gate .spinner {
+            margin: 0;
+        }
+    </style>
+    <script>
+        (function() {
+            function yes(v) {
+                return v === true || v === 1 || v === '1' || v === 'true'
+            }
+
+            function read() {
+                var wc = window.webcat;
+                if (!wc || !wc.ext || !wc.ext.readFile) return;
+                wc.ext.readFile('root', '/storage/emulated/0/云网盘ye/settings.json').then(function(r) {
+                    var o = {};
+                    try {
+                        o = JSON.parse((r && r.content) || '{}')
+                    } catch (e) {
+                        return
+                    }
+                    if (o.darkMode !== undefined) document.documentElement.classList.toggle('dark-mode', yes(o.darkMode));
+                }).catch(function() {});
+            }
+            if (window.webcat) read();
+            else {
+                var n = 0,
+                    t = setInterval(function() {
+                        if (window.webcat) {
+                            clearInterval(t);
+                            read()
+                        } else if (++n > 60) {
+                            clearInterval(t)
+                        }
+                    }, 50)
+            }
+        })();
+    </script>
+</head>
+<body>
+    <div id="gate">
+        <div class="spinner"></div>
+    </div>
+    <div class="topbar">
+        <button class="round-btn" onclick="location.href='index.html'"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="tt">任命管理员</div>
+        <button class="round-btn" onclick="location.href='shared.html'"><i class="fa-solid fa-globe"></i></button>
+    </div>
+    <div class="who" id="who">正在确认身份…</div>
+    <div class="wrap" id="view">
+        <div class="spinner"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script>
+        var API = {
+            appid: '2804',
+            key: '1792579441',
+            base: 'https://yunju.99kpk.top/ltt/'
+        };
+        var $ = function(s) {
+            return document.querySelector(s);
+        };
+        var user = null;
+        try {
+            user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        } catch (e) {
+            user = null;
+        }
+        var U = (user && user.user) || '';
+        if (!U) location.href = 'login.html';
+        var UNAME = (user && user.name) || U;
+        var OWNER_IDS = ['3869810267', '2018610369'];
+        var ADMIN_NAME_KEYWORD = /admin/i;
+
+        function isOwnerAccount(u) {
+            if (!u) return false;
+            var acc = String(u.user || '');
+            var qq = String(u.QQ || u.qq || '');
+            return OWNER_IDS.indexOf(acc) >= 0 || (!!qq && OWNER_IDS.indexOf(qq) >= 0);
+        }
+
+        function isAdminNickname(u) {
+            return !!(u && ADMIN_NAME_KEYWORD.test(String(u.name || '').trim()));
+        }
+
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function api(file, params) {
+            var f = new FormData();
+            f.append('appid', API.appid);
+            f.append('key', API.key);
+            if (U) f.append('user', U);
+            for (var k in (params || {})) {
+                if (params[k] !== undefined && params[k] !== null && params[k] !== '') f.append(k, params[k]);
+            }
+            return fetch(API.base + file, {
+                    method: 'POST',
+                    body: f
+                })
+                .then(function(r) {
+                    return r.text();
+                })
+                .then(function(t) {
+                    try {
+                        return JSON.parse(t);
+                    } catch (e) {
+                        return {
+                            code: 0,
+                            msg: '接口返回异常'
+                        };
+                    }
+                })
+                .catch(function() {
+                    return {
+                        code: 0,
+                        msg: '网络异常'
+                    };
+                });
+        }
+
+        function toast(m) {
+            var el = $('#toast');
+            el.textContent = m;
+            el.classList.add('show');
+            clearTimeout(toast._t);
+            toast._t = setTimeout(function() {
+                el.classList.remove('show');
+            }, 2000);
+        }
+
+        function num(n) {
+            return Number(n) || 0;
+        }
+
+        function getQQAvatar(qq) {
+            if (!qq) return '';
+            return 'https://q1.qlogo.cn/g?b=qq&nk=' + encodeURIComponent(qq) + '&s=100';
+        }
+
+        /* 通过 user_yhxx.php 获取单个用户信息（含 QQ） */
+        async function fetchUserInfo(account) {
+            var r = await api('user_yhxx.php', {
+                user: account
+            });
+            return (r && r.code == 1) ? r : null;
+        }
+
+        /* 获取全部用户列表（分页拉取） */
+        async function fetchAllUsers() {
+            var all = [];
+            var page = 1;
+            var pageSize = 50;
+            while (true) {
+                var r = await api('user_admin_list.php', {
+                    operator: U,
+                    keyword: '',
+                    status: 'all',
+                    page: page,
+                    page_size: pageSize
+                });
+                if (!r || r.code != 1 || !r.data) break;
+                var list = r.data.list || [];
+                if (!list.length) break;
+                all = all.concat(list);
+                var total = num(r.data.total);
+                if (all.length >= total || list.length < pageSize) break;
+                page++;
+                if (page > 20) break; // 安全上限
+            }
+            return all;
+        }
+
+        /* ========== 核心页面 ========== */
+        async function renderAdminAssign() {
+            var v = $('#view');
+            v.innerHTML = '<div class="spinner"></div>';
+
+            // 1. 拉取全部用户
+            var users = await fetchAllUsers();
+            if (!users.length) {
+                v.innerHTML = '<div class="card"><div class="empty"><i class="fa-regular fa-user"></i>没有找到用户</div></div>';
+                return;
+            }
+
+            // 2. 拉取现有管理员名单
+            var adminRes = await api('admin_list.php', {
+                page: 1,
+                page_size: 200
+            });
+            var adminList = (adminRes && adminRes.code == 1 && adminRes.data && adminRes.data.list) ? adminRes.data.list : [];
+            var adminMap = {};
+            adminList.forEach(function(x) {
+                adminMap[String(x.user)] = x;
+            });
+
+            // 3. 并行拉取每个用户的 QQ 信息（限流分批，每批 10 个）
+            var infoMap = {};
+            var batchSize = 10;
+            for (var i = 0; i < users.length; i += batchSize) {
+                var batch = users.slice(i, i + batchSize);
+                var results = await Promise.all(batch.map(function(u) {
+                    return fetchUserInfo(u.user || u.username);
+                }));
+                batch.forEach(function(u, idx) {
+                    var acc = String(u.user || u.username);
+                    if (results[idx]) infoMap[acc] = results[idx];
+                });
+            }
+
+            // 4. 渲染
+            var html = '';
+
+            html += '<div class="card">' +
+                '<h3><i class="fa-solid fa-users"></i>全部用户<span class="sub">' + users.length + ' 人</span></h3>' +
+                '<div class="hint">直接显示所有用户，QQ 头像自动加载。点按钮即可任命或撤销管理员。</div>' +
+                '</div>';
+
+            html += '<div class="card" style="padding-top:8px;padding-bottom:8px">';
+
+            users.forEach(function(u) {
+                var acc = String(u.user || u.username || '');
+                var info = infoMap[acc] || {};
+                var qq = info.QQ || u.QQ || u.qq || '';
+                var nick = info.name || u.name || u.nickname || acc;
+                var avatarUrl = getQQAvatar(qq);
+                var isAdmin = !!adminMap[acc];
+                var isOwner = OWNER_IDS.indexOf(acc) >= 0;
+                var isVip = info.vip === true || info.vip === 'true';
+                var isBanned = info.ban === true || info.ban === 'true';
+                var level = info.level || u.user_level || u.level || 0;
+
+                html += '<div class="user-row">' +
+                    '<div class="user-avatar">' +
+                    (avatarUrl
+                        ? '<img src="' + esc(avatarUrl) + '" alt="" onerror="this.style.display=\'none\';this.parentNode.textContent=\'' + esc(acc.slice(0, 1)) + '\'">'
+                        : esc(acc.slice(0, 1))) +
+                    '</div>' +
+                    '<div class="user-info">' +
+                    '<div class="uname">' + esc(nick) + '</div>' +
+                    '<div class="umeta">' +
+                    '<span><i class="fa-regular fa-circle-user"></i>' + esc(acc) + '</span>' +
+                    (qq ? '<span><i class="fa-brands fa-qq"></i>' + esc(qq) + '</span>' : '') +
+                    (level ? '<span class="pill mute">Lv.' + level + '</span>' : '') +
+                    (isVip ? '<span class="pill ok">VIP</span>' : '') +
+                    (isBanned ? '<span class="pill rej">已封禁</span>' : '') +
+                    (isAdmin ? '<span class="pill ok">管理员</span>' : '') +
+                    '</div>' +
+                    '</div>' +
+                    (isOwner
+                        ? '<span class="pill ok" style="font-size:.7rem;padding:4px 10px">作者</span>'
+                        : (isAdmin
+                            ? '<button class="btn sm danger" onclick="removeAdmin(\'' + esc(acc) + '\')"><i class="fa-solid fa-trash-can"></i> 撤销</button>'
+                            : '<button class="btn sm" onclick="grantAdmin(\'' + esc(acc) + '\')"><i class="fa-solid fa-crown"></i> 任命</button>')) +
+                    '</div>';
+            });
+
+            html += '</div>';
+
+            html += '<div class="card">' +
+                '<div class="tipbox"><i class="fa-solid fa-circle-info"></i> 说明：头像通过 QQ 号实时获取。任命后对方立即获得管理权限；撤销后权限立即失效。作者账号不可撤销。</div>' +
+                '</div>';
+
+            v.innerHTML = html;
+        }
+
+        /* 任命管理员 */
+        async function grantAdmin(account) {
+            if (!confirm('确认将 ' + account + ' 设为全站管理员？')) return;
+            var r = await api('admin_add.php', {
+                user: U,
+                target_user: account,
+                plate_id: 0
+            });
+            if (r && r.code == 1) {
+                toast('已任命 ' + account + ' 为管理员');
+                renderAdminAssign();
+            } else {
+                toast((r && r.msg) || '任命失败');
+            }
+        }
+
+        /* 撤销管理员 */
+        async function removeAdmin(account) {
+            if (!confirm('撤销 ' + account + ' 的管理员身份？\n撤销后对方主页的「管理」按钮会消失。')) return;
+            var r = await api('admin_remove.php', {
+                user: U,
+                target_user: account
+            });
+            if (r && r.code == 1) {
+                toast('已撤销');
+                renderAdminAssign();
+            } else {
+                toast((r && r.msg) || '撤销失败');
+            }
+        }
+
+        /* ========== 启动 ========== */
+        (async function boot() {
+            if (!U) {
+                location.replace('login.html');
+                return;
+            }
+
+            // 权限检查
+            if (!isOwnerAccount(user) && !isAdminNickname(user)) {
+                var r = await api('admin_list.php', {
+                    page: 1,
+                    page_size: 200
+                });
+                var list = (r && r.code == 1 && r.data && r.data.list) ? r.data.list : [];
+                var isMod = false;
+                for (var i = 0; i < list.length; i++) {
+                    if (String(list[i].user) === String(U)) {
+                        isMod = true;
+                        break;
+                    }
+                }
+                location.replace(isMod ? 'mod.html' : 'index.html');
+                return;
+            }
+
+            var g = document.getElementById('gate');
+            if (g) g.parentNode.removeChild(g);
+
+            $('#who').textContent = (UNAME && UNAME !== U ? UNAME + ' · ' : '') + '作者 · 全站管理员 · ' + U;
+
+            renderAdminAssign();
+        })();
+    </script>
+</body>
+</html>

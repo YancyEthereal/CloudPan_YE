@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#F9F9FF">
+<title>隐私协议</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{
+--md-primary:#485E8E;--md-on-primary:#FFFFFF;--md-primary-container:#D8E2FF;--md-on-primary-container:#001A41;
+--md-surface:#F9F9FF;--md-surface-container:#EDEEF7;--md-surface-container-high:#E2E3EC;
+--md-on-surface:#1A1B21;--md-on-surface-variant:#44464F;--md-outline:#757780;--md-outline-variant:#C5C6D0;
+--md-error:#B3261E;--md-error-container:#F9DEDC;--md-on-error-container:#410E0B;
+--radius-xs:8px;--radius-sm:12px;--radius-md:16px;--radius-lg:28px;
+}
+html.dark-mode{
+--md-primary:#B6C5EE;--md-on-primary:#0A1B33;--md-primary-container:#2F4470;--md-on-primary-container:#D8E2FF;
+--md-surface:#121318;--md-surface-container:#1C1D24;--md-surface-container-high:#26272F;
+--md-on-surface:#E4E5EC;--md-on-surface-variant:#B9BBC6;--md-outline:#8E909A;--md-outline-variant:#3A3C45;
+--md-error:#F2B8B5;--md-error-container:#8C1D18;--md-on-error-container:#F9DEDC;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-y}
+body{font-family:"Roboto","Noto Sans SC",system-ui,-apple-system,sans-serif;background:var(--md-surface);color:var(--md-on-surface);position:fixed;inset:0;padding-top:env(safe-area-inset-top)}
+.page{position:fixed;inset:0;padding:12px 14px 24px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:10}
+.back{position:fixed;left:16px;top:calc(16px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:none;background:var(--md-surface-container-high);color:var(--md-on-surface-variant);display:grid;place-items:center;cursor:pointer;z-index:20;transition:background .15s}
+.back:active{background:var(--md-surface-container)}
+.wrap{max-width:680px;margin:0 auto;width:100%}
+h1{font-size:1.2rem;font-weight:600;text-align:center;margin:20px 0 6px;color:var(--md-on-surface)}
+.meta{font-size:.72rem;color:var(--md-on-surface-variant);text-align:center;margin-bottom:20px}
+.card{background:var(--md-surface-container);border:none;border-radius:var(--radius-md);padding:20px 18px}
+.loading{text-align:center;padding:40px 20px;color:var(--md-on-surface-variant);font-size:.86rem}
+.loading i{font-size:2rem;color:var(--md-outline-variant);display:block;margin-bottom:12px}
+.rich-content{font-size:.86rem;line-height:1.8;color:var(--md-on-surface-variant);white-space:pre-wrap;word-wrap:break-word}
+.rich-content h2{font-size:.95rem;font-weight:600;color:var(--md-primary);margin:18px 0 8px}
+.rich-content h2:first-child{margin-top:0}
+.rich-content p{font-size:.84rem;color:var(--md-on-surface-variant);margin-bottom:10px}
+.rich-content ul{padding-left:20px;margin-bottom:10px}
+.rich-content li{font-size:.84rem;color:var(--md-on-surface-variant);margin-bottom:6px}
+.rich-content a{color:var(--md-primary);font-weight:500;text-decoration:none}
+.rich-content .promise{background:var(--md-primary-container);border-radius:var(--radius-sm);padding:14px;text-align:center;font-size:.84rem;color:var(--md-on-primary-container);font-weight:600;margin:12px 0}
+.rich-content .rank-link{color:var(--md-primary);text-decoration:underline;cursor:pointer;font-weight:600}
+.foot{text-align:center;font-size:.74rem;color:var(--md-on-surface-variant);margin-top:20px}
+.foot a{color:var(--md-primary);text-decoration:none;font-weight:500}
+.rank-mask{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:5000;display:none;align-items:center;justify-content:center;padding:16px}
+.rank-mask.show{display:flex}
+.rank-box{width:100%;max-width:440px;max-height:85vh;background:var(--md-surface-container-high);border-radius:var(--radius-lg);display:flex;flex-direction:column;overflow:hidden}
+.rank-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--md-outline-variant);flex:none}
+.rank-head h3{font-size:1rem;font-weight:600}
+.rank-head button{background:transparent;border:none;color:var(--md-on-surface-variant);font-size:1.2rem;cursor:pointer;width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.rank-head button:active{background:var(--md-surface-container)}
+.rank-tabs{display:flex;gap:6px;padding:12px 14px 4px;flex:none}
+.rank-tabs button{flex:1;border:none;background:var(--md-surface-container);color:var(--md-on-surface-variant);padding:10px;border-radius:var(--radius-sm);font-weight:500;font-size:.78rem;cursor:pointer;font-family:inherit;transition:.15s}
+.rank-tabs button.on{background:var(--md-primary);color:var(--md-on-primary)}
+.rank-body{flex:1;overflow-y:auto;padding:10px 14px 16px;overscroll-behavior:contain}
+.rank-loading{text-align:center;padding:30px 0;color:var(--md-on-surface-variant);font-size:.84rem}
+.rank-row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--md-outline-variant);font-size:.82rem}
+.rank-row:last-child{border-bottom:none}
+.rank-row .rk{width:28px;text-align:center;font-weight:600;color:var(--md-on-surface-variant);flex:none}
+.rank-row .rk.top1{color:#F59E0B}
+.rank-row .rk.top2{color:#94A3B8}
+.rank-row .rk.top3{color:#B45309}
+.rank-row .rname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;color:var(--md-on-surface)}
+.rank-row .ruser{font-size:.7rem;color:var(--md-on-surface-variant);font-weight:400}
+.rank-row .rval{font-weight:600;color:var(--md-primary);flex:none;font-size:.82rem}
+</style>
+</head>
+<body>
+<button class="back" onclick="history.length>1?history.back():location.href='../login.html'"><i class="fa-solid fa-arrow-left"></i></button>
+<div class="page">
+<div class="wrap">
+<h1>隐私协议</h1>
+<div class="meta">云UPload_YE · 最后更新：2026年</div>
+<div class="card">
+<div class="loading" id="loading"><i class="fa-solid fa-spinner fa-spin"></i>加载中...</div>
+<div class="rich-content" id="content" style="display:none"></div>
+</div>
+<div class="foot">© CloudPan · <a href="用户协议.html">查看用户协议</a></div>
+</div>
+</div>
+
+<div class="rank-mask" id="rankMask">
+<div class="rank-box">
+<div class="rank-head">
+<h3>社区排行榜</h3>
+<button id="rankClose"><i class="fa-solid fa-xmark"></i></button>
+</div>
+<div class="rank-tabs">
+<button class="on" data-type="dj">等级榜</button>
+<button data-type="jy">经验榜</button>
+<button data-type="hy">会员榜</button>
+</div>
+<div class="rank-body" id="rankBody">
+<div class="rank-loading"><i class="fa-solid fa-spinner fa-spin"></i> 加载中...</div>
+</div>
+</div>
+</div>
+
+<script>
+const DOC_API = 'https://yuju.99kpk.top:81/doc/visit.php?appid=2804&id=24cee87035d5';
+const API = { appid: '2804', key: '1792579441', base: 'https://yunju.99kpk.top/API/' };
+const $ = s => document.querySelector(s);
+
+let rankType = 'dj';
+
+function parseRichText(text) {
+    if (!text) return '<p>暂无内容</p>';
+    let html = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    html = html.replace(/\[size=(\d+)\](.*?)\[\/size\]/g, '<span style="font-size:$1px">$2</span>');
+    html = html.replace(/\[color=(#?[a-zA-Z0-9]+)\](.*?)\[\/color\]/g, '<span style="color:$1">$2</span>');
+    const imgRegex = /(https?:\/\/[^\s]+?\.(?:png|jpg|jpeg|gif|webp))/gi;
+    html = html.replace(imgRegex, '<img src="$1" style="max-width:100%;border-radius:8px;margin-top:8px">');
+    const linkRegex = /(https?:\/\/[^\s<]+)/g;
+    html = html.replace(linkRegex, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+    html = html.replace(/\n/g, '<br>');
+    html = html.replace(/\[rank\](.*?)\[\/rank\]/g, '<span class="rank-link" id="openRank">$1</span>');
+    return html;
+}
+
+async function loadDoc() {
+    const loadingEl = $('#loading');
+    const contentEl = $('#content');
+    try {
+        await new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = DOC_API;
+            s.onload = resolve;
+            s.onerror = reject;
+            document.head.appendChild(s);
+        });
+        const text = window.__PRIVACY__ || window.__AGREEMENT__ || '暂无内容';
+        contentEl.innerHTML = parseRichText(text);
+        const rankLink = contentEl.querySelector('#openRank');
+        if (rankLink) {
+            rankLink.addEventListener('click', () => {
+                $('#rankMask').classList.add('show');
+                loadRank('dj');
+            });
+        }
+    } catch (e) {
+        contentEl.innerHTML = parseRichText('加载云端隐私协议失败，请检查网络后重试。');
+    }
+    loadingEl.style.display = 'none';
+    contentEl.style.display = 'block';
+}
+
+function fmtVipTime(ts){
+    if(!ts) return '';
+    const n = Number(ts);
+    if(!n) return '';
+    const d = new Date(n*1000);
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+async function loadRank(type){
+    rankType = type;
+    document.querySelectorAll('.rank-tabs button').forEach(b=>b.classList.toggle('on', b.dataset.type===type));
+    const body = $('#rankBody');
+    body.innerHTML = '<div class="rank-loading"><i class="fa-solid fa-spinner fa-spin"></i> 加载中...</div>';
+
+    const fileMap = { dj:'user_djlist.php', jy:'user_jylist.php', hy:'user_hylist.php' };
+    const fd = new FormData();
+    fd.append('appid', API.appid);
+    fd.append('key', API.key);
+
+    try {
+        const r = await fetch(API.base+fileMap[type], { method:'POST', body: fd });
+        const d = await r.json();
+        if(String(d.code) !== '1' || !Array.isArray(d.list) || !d.list.length){
+            body.innerHTML = '<div class="rank-loading">暂无排行数据</div>';
+            return;
+        }
+        body.innerHTML = d.list.map(item=>{
+            const rank = item.rank || 0;
+            const cls = rank===1 ? 'top1' : rank===2 ? 'top2' : rank===3 ? 'top3' : '';
+            let val = '';
+            if(type==='dj') val = 'Lv.' + (item.level||0);
+            else if(type==='jy') val = (item.exp||0) + ' exp';
+            else if(type==='hy') val = (item.remain_day!==undefined) ? (item.remain_day + ' 天') : fmtVipTime(item.viptime);
+            return `<div class="rank-row">
+                <div class="rk ${cls}">${rank}</div>
+                <div class="rname">${(item.name||'匿名')} <span class="ruser">@${(item.user||'')}</span></div>
+                <div class="rval">${val}</div>
+            </div>`;
+        }).join('');
+    } catch(e){
+        body.innerHTML = '<div class="rank-loading">加载失败，请稍后重试</div>';
+    }
+}
+
+document.querySelectorAll('.rank-tabs button').forEach(b=>{
+    b.addEventListener('click', ()=>loadRank(b.dataset.type));
+});
+$('#rankClose').addEventListener('click', ()=> $('#rankMask').classList.remove('show'));
+$('#rankMask').addEventListener('click', e=>{ if(e.target.id==='rankMask') $('#rankMask').classList.remove('show'); });
+
+loadDoc();
+</script>
+</body>
+</html>

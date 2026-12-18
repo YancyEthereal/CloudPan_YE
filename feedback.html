@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#F9F9FF">
+<title>申请管理员 · CloudNestYE</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{
+--md-primary:#485E8E;--md-on-primary:#FFFFFF;--md-primary-container:#D8E2FF;--md-on-primary-container:#001A41;
+--md-surface:#F9F9FF;--md-surface-container:#EDEEF7;--md-surface-container-high:#E2E3EC;
+--md-on-surface:#1A1B21;--md-on-surface-variant:#44464F;--md-outline:#757780;--md-outline-variant:#C5C6D0;
+--md-error:#B3261E;--md-error-container:#F9DEDC;--md-on-error-container:#410E0B;
+--radius-xs:8px;--radius-sm:12px;--radius-md:16px;--radius-lg:28px;
+}
+html.dark-mode{
+--md-primary:#B6C5EE;--md-on-primary:#0A1B33;--md-primary-container:#2F4470;--md-on-primary-container:#D8E2FF;
+--md-surface:#121318;--md-surface-container:#1C1D24;--md-surface-container-high:#26272F;
+--md-on-surface:#E4E5EC;--md-on-surface-variant:#B9BBC6;--md-outline:#8E909A;--md-outline-variant:#3A3C45;
+--md-error:#F2B8B5;--md-error-container:#8C1D18;--md-on-error-container:#F9DEDC;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-y}
+body{font-family:"Roboto","Noto Sans SC",system-ui,-apple-system,sans-serif;background:var(--md-surface);color:var(--md-on-surface);position:fixed;inset:0;padding-top:env(safe-area-inset-top)}
+.page{position:fixed;inset:0;padding:12px 14px 24px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:10}
+.back{position:fixed;left:16px;top:calc(16px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:none;background:var(--md-surface-container-high);color:var(--md-on-surface-variant);display:grid;place-items:center;cursor:pointer;z-index:20;transition:background .15s}
+.back:active{background:var(--md-surface-container)}
+.wrap{width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:1.15rem;font-weight:600;text-align:center;color:var(--md-on-surface);margin-top:8px}
+p.sub{font-size:.8rem;color:var(--md-on-surface-variant);text-align:center;line-height:1.6}
+.card{background:var(--md-surface-container);border:none;border-radius:var(--radius-md);padding:20px 18px;display:flex;flex-direction:column;gap:14px}
+label.title{font-size:.8rem;font-weight:600;color:var(--md-on-surface-variant)}
+input{width:100%;border:none;border-radius:var(--radius-xs);background:var(--md-surface-container-high);color:var(--md-on-surface);padding:14px;font-size:.86rem;outline:none;font-family:inherit;line-height:1.5}
+input:focus{box-shadow:0 0 0 2px var(--md-primary)}
+.btn{border:none;border-radius:var(--radius-lg);padding:14px;font-size:.9rem;font-weight:500;background:var(--md-primary);color:var(--md-on-primary);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .1s;font-family:inherit}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.line{background:transparent;color:var(--md-primary);border:1px solid var(--md-outline-variant)}
+.btn.ok{background:#1F7A46}
+.apply{background:var(--md-surface-container);border-radius:var(--radius-md);padding:16px 16px 14px;display:none;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.apply.show{display:flex}
+.apply::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--md-outline-variant)}
+.apply.is-in::before{background:#1F7A46}
+.apply.is-wait::before{background:#B26A00}
+.apply-head{display:flex;gap:10px;align-items:flex-start}
+.apply-head i{font-size:1.05rem;color:var(--md-primary);margin-top:2px}
+.apply.is-in .apply-head i{color:#1F7A46}
+.apply.is-wait .apply-head i{color:#B26A00}
+.apply-head b{display:block;font-size:.92rem;font-weight:600;margin-bottom:3px}
+.apply-head p{font-size:.76rem;line-height:1.6;color:var(--md-on-surface-variant)}
+.apply-meta{font-size:.72rem;color:var(--md-on-surface-variant);background:var(--md-surface-container-high);border-radius:8px;padding:8px 10px;line-height:1.7}
+.apply-row{display:flex;gap:8px}
+.apply-row .btn{flex:1;padding:11px;font-size:.82rem}
+#toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#2B2F3A;color:#F5F6FA;font-size:.8rem;padding:10px 18px;border-radius:var(--radius-xs);z-index:99;display:none;max-width:86vw;text-align:center}
+
+/* theme-sync */
+
+html.old-ui{--md-primary:#3FA96A;--md-on-primary:#FFFFFF;--md-primary-container:#DCF3E3;--md-on-primary-container:#0E3419;--md-surface:#F6FBF4;--md-surface-container:#EDF5EC;--md-surface-container-high:#E1EDDF;--md-on-surface:#1E2B23;--md-on-surface-variant:#5E7266;--md-outline:#7C8E83;--md-outline-variant:#D6E6D6;--md-error:#B3261E;--md-error-container:#F9DEDC;--md-on-error-container:#410E0B;--md-success:#2E7D32;--md-success-container:#C8E6C9;--bg:#F6FBF4;--card:#fff;--ink:#1E2B23;--ink2:#5E7266;--line:#E4EEE4;--primary:#3FA96A;--primary-2:#E7F6EC;--primary-3:#2E8251}
+html.old-ui.dark-mode{--md-primary:#4ADE80;--md-on-primary:#08140C;--md-primary-container:#1A3625;--md-on-primary-container:#C9F0D6;--md-surface:#121A16;--md-surface-container:#1C2620;--md-surface-container-high:#243128;--md-on-surface:#E8F0EA;--md-on-surface-variant:#8C9E92;--md-outline:#7A8E82;--md-outline-variant:#2A3B31;--md-error:#F2B8B5;--md-error-container:#8C1D18;--md-on-error-container:#F9DEDC;--md-success:#4ADE80;--md-success-container:#1A3625;--bg:#121A16;--card:#1C2620;--ink:#E8F0EA;--ink2:#8C9E92;--line:#2A3B31;--primary:#4ADE80;--primary-2:#1A3625;--primary-3:#22C55E}
+
+html.glass-ui{--glass-bg:rgba(255,255,255,.26);--glass-bg-soft:rgba(255,255,255,.20);--glass-bg-strong:rgba(255,255,255,.44);--glass-border:rgba(255,255,255,.75);--glass-hi:rgba(255,255,255,.95);--glass-line:rgba(15,23,42,.10);--glass-shadow:0 12px 30px rgba(15,23,42,.10),0 2px 8px rgba(15,23,42,.05)}
+html.glass-ui.dark-mode{--glass-bg:rgba(28,32,44,.55);--glass-bg-soft:rgba(28,32,44,.42);--glass-bg-strong:rgba(38,43,58,.78);--glass-border:rgba(255,255,255,.14);--glass-hi:rgba(255,255,255,.22);--glass-line:rgba(255,255,255,.12);--glass-shadow:0 12px 30px rgba(0,0,0,.5)}
+html.glass-ui body{background:radial-gradient(1100px 620px at 4% -10%,#bcd8ff 0%,transparent 60%),radial-gradient(900px 560px at 102% 2%,#d8b8ff 0%,transparent 54%),radial-gradient(900px 640px at 50% 110%,#a9f2df 0%,transparent 58%),#e9eef7;background-attachment:fixed}
+html.glass-ui.dark-mode body{background:radial-gradient(1100px 620px at 4% -10%,#152243 0%,transparent 60%),radial-gradient(900px 560px at 102% 2%,#2a1a44 0%,transparent 54%),radial-gradient(900px 640px at 50% 110%,#0d3a34 0%,transparent 58%),#0a0e1a;background-attachment:fixed}
+html.glass-ui.old-ui body{background:radial-gradient(1100px 620px at 4% -10%,#cdebd8 0%,transparent 60%),radial-gradient(900px 560px at 102% 2%,#d9f0c8 0%,transparent 54%),radial-gradient(900px 640px at 50% 110%,#c8efe6 0%,transparent 58%),#eef7f0;background-attachment:fixed}
+html.glass-ui.old-ui.dark-mode body{background:radial-gradient(1100px 620px at 4% -10%,#132a1d 0%,transparent 60%),radial-gradient(900px 560px at 102% 2%,#1c3322 0%,transparent 54%),radial-gradient(900px 640px at 50% 110%,#0d2f2a 0%,transparent 58%),#0a140e;background-attachment:fixed}
+html.glass-ui body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--glass-line) 1px,transparent 1px),linear-gradient(90deg,var(--glass-line) 1px,transparent 1px);background-size:24px 24px;opacity:.55;-webkit-mask-image:radial-gradient(circle at 50% 38%,#000 34%,transparent 88%);mask-image:radial-gradient(circle at 50% 38%,#000 34%,transparent 88%)}
+html.glass-ui.old-ui{--md-primary:#3FA96A;--md-on-primary:#FFFFFF;--md-primary-container:rgba(63,169,106,.18);--md-on-primary-container:#0E3419;--md-surface:transparent;--md-surface-container:rgba(255,255,255,.46);--md-surface-container-high:rgba(255,255,255,.62);--md-on-surface:#1E2B23;--md-on-surface-variant:#5E7266;--md-outline:#7C8E83;--md-outline-variant:rgba(46,90,64,.16);--bg:transparent;--card:rgba(255,255,255,.46);--ink:#1E2B23;--ink2:#5E7266;--line:rgba(30,43,35,.12);--primary:#3FA96A;--primary-2:rgba(63,169,106,.16);--primary-3:#2E8251}
+html.glass-ui.old-ui.dark-mode{--md-primary:#4ADE80;--md-on-primary:#08140C;--md-primary-container:rgba(74,222,128,.20);--md-on-primary-container:#C9F0D6;--md-surface:transparent;--md-surface-container:rgba(28,38,32,.58);--md-surface-container-high:rgba(36,49,40,.74);--md-on-surface:#E8F0EA;--md-on-surface-variant:#8C9E92;--md-outline:#7A8E82;--md-outline-variant:rgba(255,255,255,.12);--bg:transparent;--card:rgba(28,38,32,.58);--ink:#E8F0EA;--ink2:#8C9E92;--line:rgba(255,255,255,.12);--primary:#4ADE80;--primary-2:rgba(74,222,128,.18);--primary-3:#22C55E}
+html.glass-ui:not(.old-ui){--md-surface:transparent;--md-surface-container:rgba(255,255,255,.42);--md-surface-container-high:rgba(255,255,255,.60);--md-primary:#0a84ff;--md-primary-container:rgba(10,132,255,.16);--md-on-primary-container:#0b4a8f;--md-on-surface:#0f172a;--md-on-surface-variant:#475569;--md-outline:#94a3b8;--md-outline-variant:rgba(15,23,42,.10);--bg:transparent;--card:rgba(255,255,255,.42);--ink:#0f172a;--ink2:#475569;--line:rgba(15,23,42,.10);--primary:#0a84ff;--primary-2:rgba(10,132,255,.14);--primary-3:#0066d6}
+html.glass-ui.dark-mode:not(.old-ui){--md-surface:transparent;--md-surface-container:rgba(30,34,48,.55);--md-surface-container-high:rgba(38,43,58,.72);--md-primary:#5aa9ff;--md-primary-container:rgba(90,169,255,.20);--md-on-primary-container:#cfe6ff;--md-on-surface:#e6e9f2;--md-on-surface-variant:#9aa4b8;--md-outline:#7b869c;--md-outline-variant:rgba(255,255,255,.12);--bg:transparent;--card:rgba(28,32,44,.55);--ink:#e6e9f2;--ink2:#9aa4b8;--line:rgba(255,255,255,.12);--primary:#5aa9ff;--primary-2:rgba(90,169,255,.18);--primary-3:#8ec2ff}
+
+html.glass-ui .glass-card,html.glass-ui .card,html.glass-ui .modal-box,html.glass-ui .rename-box,html.glass-ui .toolbar,html.glass-ui .col-right,html.glass-ui .tabs,html.glass-ui .search-bar,html.glass-ui .file-item,html.glass-ui .block-item,html.glass-ui .terminal-wrap,html.glass-ui .code-box,html.glass-ui .col-preview{background:linear-gradient(150deg,var(--glass-bg-strong),var(--glass-bg));-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-hi),inset 0 -1px 1px rgba(15,23,42,.06)}
+html.glass-ui .back,html.glass-ui .icon-btn,html.glass-ui .tool-btn,html.glass-ui .tool-clear,html.glass-ui .drop,html.glass-ui .img-box{background:var(--glass-bg-soft);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 var(--glass-hi)}
+html.glass-ui .drop{border:2px dashed rgba(10,132,255,.32)}
+html.glass-ui.old-ui .drop{border:2px dashed rgba(63,169,106,.35)}
+html.glass-ui input[type="text"],html.glass-ui textarea,html.glass-ui select{background:rgba(255,255,255,.56);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 var(--glass-hi)}
+html.glass-ui.dark-mode input[type="text"],html.glass-ui.dark-mode textarea,html.glass-ui.dark-mode select{background:rgba(30,34,48,.60)}
+html.glass-ui .btn,html.glass-ui .btn-ok{background:linear-gradient(160deg,rgba(72,94,142,.94),rgba(48,66,104,.96));border:1px solid rgba(255,255,255,.30);box-shadow:0 10px 24px rgba(72,94,142,.28),inset 0 1px 0 rgba(255,255,255,.40);color:#fff}
+html.glass-ui.old-ui .btn,html.glass-ui.old-ui .btn-ok{background:linear-gradient(160deg,rgba(63,169,106,.95),rgba(38,120,72,.96));box-shadow:0 10px 24px rgba(46,125,50,.28),inset 0 1px 0 rgba(255,255,255,.40)}
+html.glass-ui .preview-box{background:#fff;border:1px solid var(--glass-border);border-radius:var(--radius-sm)}
+html.glass-ui.dark-mode .preview-box{background:#f7f8fb}
+
+html.glass-ui .wrap{position:relative;z-index:1}
+html.glass-ui .btn.line{background:rgba(255,255,255,.34);color:var(--md-primary);border:1px solid var(--glass-border);box-shadow:none}
+html.glass-ui.dark-mode .btn.line{background:rgba(30,34,48,.5)}
+html.glass-ui .btn.ok{background:linear-gradient(160deg,rgba(31,122,70,.95),rgba(20,92,52,.96))}
+
+</style>
+<script>
+(function(){
+  var d=document.documentElement;
+  function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function yes(v){return v===true||v===1||v==='1'||v==='true'||v==='yes'||v==='on'}
+  var q=location.search;
+  var forceOld=/[?&]oldui=1/.test(q);
+  var forceGlass=/[?&]glass=1/.test(q);
+  var oldOn=forceOld||yes(ls('old_ui_enabled'))||yes(ls('oldUI'));
+  var glassOn=forceGlass||yes(ls('new_ui_enabled'))||yes(ls('newUI'));
+  var darkOn=yes(ls('dark_mode'))||yes(ls('darkMode'));
+  function paint(){
+    d.classList.toggle('old-ui',!!oldOn);
+    d.classList.toggle('glass-ui',!!glassOn);
+    d.classList.toggle('dark-mode',!!darkOn);
+  }
+  paint();
+  function cfg(){
+    var wc=window.webcat;
+    if(!wc||!wc.ext||!wc.ext.readFile) return;
+    wc.ext.readFile('root','/storage/emulated/0/云网盘ye/settings.json').then(function(r){
+      var o={};
+      try{o=JSON.parse((r&&r.content)||'{}')}catch(e){return}
+      if(!forceOld&&o.oldUI!==undefined) oldOn=yes(o.oldUI);
+      if(!forceGlass&&o.newUI!==undefined) glassOn=yes(o.newUI);
+      if(o.darkMode!==undefined) darkOn=yes(o.darkMode);
+      paint();
+    }).catch(function(){});
+  }
+  if(window.webcat) cfg();
+  else{var n=0,t=setInterval(function(){if(window.webcat){clearInterval(t);cfg()}else if(++n>60){clearInterval(t)}},50)}
+})();
+</script>
+<script src="lang.js"></script>
+</head>
+<body>
+<button class="back" onclick="history.length>1?history.back():location.href='index.html'"><i class="fa-solid fa-arrow-left"></i></button>
+<div class="page">
+<div class="wrap">
+<h1>申请管理员</h1>
+<p class="sub">申请会自动带上你的账号和昵称发出去<br>作者处理完之后这里会变成「进入管理台」</p>
+
+<div class="apply" id="applyCard">
+  <div class="apply-head">
+    <i class="fa-solid fa-user-shield" id="applyIcon"></i>
+    <div>
+      <b id="applyTitle">管理员</b>
+      <p id="applyDesc"></p>
+    </div>
+  </div>
+  <div class="apply-meta" id="applyMeta" style="display:none"></div>
+  <div class="apply-row" id="applyRow"></div>
+</div>
+
+<div class="card">
+<label class="title">当前账号</label>
+<input id="who" readonly placeholder="正在获取本地登录账号...">
+</div>
+</div>
+</div>
+<div id="toast"></div>
+
+<script>
+const API = { appid:'2804', key:'1792579441', base:'https://yunju.99kpk.top/API/', ltt:'https://yunju.99kpk.top/ltt/' };
+const $ = s => document.querySelector(s);
+
+/* 和主页同一套身份规则：作者账号 / 昵称带 admin 算作者级，名单里有算管理员，输过管理密码也算 */
+const OWNER_IDS = ['3869810267','2018610369'];
+const ADMIN_NAME_KEYWORD = /admin/i;
+const ADMIN_PASS_KEY = 'admin_pass_grant';
+const ADMIN_APPLY_KEY = 'admin_apply_v1';
+
+let userAccount = '';
+let displayName = '';
+let userQQ = '';
+
+try {
+  const u = JSON.parse(localStorage.getItem('currentUser') || 'null');
+  if (u) {
+    userAccount = u.user || u.username || u.account || '';
+    displayName = u.name || u.username || u.user || '用户';
+    userQQ = u.QQ || u.qq || '';
+    if (userAccount) {
+      $('#who').value = displayName + (displayName !== userAccount ? ' (' + userAccount + ')' : '');
+    } else {
+      $('#who').value = '未获取到账号信息';
+      $('#who').style.color = 'var(--md-error)';
+    }
+  } else {
+    $('#who').value = '未登录';
+    $('#who').style.color = 'var(--md-error)';
+  }
+} catch(e) {
+  $('#who').value = '读取本地登录状态失败';
+}
+
+/* ================= 管理员申请 =================
+   主页那个小按钮点一下就已经自动提交了，这里负责看结果：
+   作者在后台点「设为管理员」之后，这个页面刷新一下就会变成「进入管理台」。 */
+const APPLY_MODE = /[?&]apply=admin/.test(location.search);
+
+function passGranted(){
+  try{
+    const o = JSON.parse(localStorage.getItem(ADMIN_PASS_KEY) || 'null');
+    return !!(o && String(o.user) === String(userAccount) && (Date.now() - Number(o.t || 0)) < 2592000000);
+  }catch(e){ return false; }
+}
+function readApply(){
+  try{
+    const o = JSON.parse(localStorage.getItem(ADMIN_APPLY_KEY) || 'null');
+    if (o && String(o.user) === String(userAccount)) return o;
+  }catch(e){}
+  return null;
+}
+function markApply(){
+  try{ localStorage.setItem(ADMIN_APPLY_KEY, JSON.stringify({ user:userAccount, t:Date.now() })); }catch(e){}
+}
+function fmtApplyTime(t){
+  const d = new Date(Number(t) || 0);
+  if (isNaN(d.getTime())) return '';
+  const p = n => String(n).padStart(2,'0');
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function buildApplyText(){
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  const time = d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  return '【申请管理员】\n' +
+    '账号：' + (userAccount || '') + '\n' +
+    '昵称：' + (displayName || '') + '\n' +
+    'QQ：' + (userQQ || '') + '\n' +
+    '时间：' + time + '\n' +
+    '\n申请普通管理员，想帮忙审核帖子、删除违规内容、处理举报。\n';
+}
+
+async function checkRole(){
+  if (!userAccount) return { admin:false };
+  if (OWNER_IDS.includes(String(userAccount)) || (userQQ && OWNER_IDS.includes(String(userQQ)))) return { admin:true, owner:true };
+  if (ADMIN_NAME_KEYWORD.test(String(displayName || ''))) return { admin:true, owner:true };
+  if (passGranted()) return { admin:true, owner:false, plate:'密码进入' };
+  try{
+    const fd = new FormData();
+    fd.append('appid', API.appid); fd.append('key', API.key);
+    fd.append('page', '1'); fd.append('page_size', '200');
+    const r = await fetch(API.ltt + 'admin_list.php', { method:'POST', body:fd });
+    const d = await r.json();
+    const list = (d && String(d.code) === '1' && d.data && d.data.list) ? d.data.list : [];
+    const hit = list.find(x => String(x.user) === String(userAccount));
+    if (hit) return { admin:true, owner:false, plate:(hit.plate_title || hit.plate_name || '') };
+  }catch(e){}
+  return { admin:false };
+}
+
+async function doApply(){
+  if (!userAccount) { toast('请先登录'); return; }
+  const btn = $('#doApply');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 提交中...'; }
+  try{
+    const fd = new FormData();
+    fd.append('appid', API.appid); fd.append('key', API.key);
+    fd.append('user', userAccount);
+    fd.append('content', buildApplyText());
+    const r = await fetch(API.base + 'fk_tj.php', { method:'POST', body:fd });
+    const d = await r.json();
+    if (String(d.code) === '1'){
+      markApply();
+      toast('申请已提交，作者处理后这里会变成「进入管理台」');
+      renderApply();
+    } else {
+      toast(d.msg || '提交失败');
+      if (btn) { btn.disabled = false; btn.innerHTML = '再试一次'; }
+    }
+  }catch(e){
+    toast('网络错误，稍后再试');
+    if (btn) { btn.disabled = false; btn.innerHTML = '再试一次'; }
+  }
+}
+
+async function renderApply(){
+  const card = $('#applyCard');
+  if (!card) return;
+  if (!userAccount) { card.classList.remove('show'); return; }
+  card.className = 'apply show';
+  $('#applyTitle').textContent = '正在确认身份…';
+  $('#applyDesc').textContent = '';
+  $('#applyMeta').style.display = 'none';
+  $('#applyRow').innerHTML = '';
+
+  const role = await checkRole();
+  const row = $('#applyRow');
+
+  if (role.admin){
+    card.classList.add('is-in');
+    $('#applyIcon').className = 'fa-solid fa-circle-check';
+    $('#applyTitle').textContent = role.owner ? '你是作者 / 全站管理员' : '你已经是管理员';
+    $('#applyDesc').textContent = role.owner
+      ? '完整后台权限，管理台入口在你这边是全开的。'
+      : ((role.plate ? role.plate + ' · ' : '全站管理员 · ') + '可以审核帖子、删帖、处理举报。');
+    row.innerHTML = '<button class="btn ok" id="goAdmin"><i class="fa-solid fa-gauge-high"></i> 进入管理台</button>';
+    $('#goAdmin').onclick = () => { location.href = role.owner ? 'admin.html' : 'mod.html'; };
+    return;
+  }
+
+  const pend = readApply();
+  if (pend){
+    card.classList.add('is-wait');
+    $('#applyIcon').className = 'fa-solid fa-hourglass-half';
+    $('#applyTitle').textContent = '申请已提交，等作者处理';
+    $('#applyDesc').textContent = '作者在后台看到后会手动给你开权限，不是自动通过的。开好之后这个页面会变成「进入管理台」。';
+    const meta = $('#applyMeta');
+    meta.style.display = 'block';
+    meta.innerHTML = '提交时间：' + (fmtApplyTime(pend.t) || '刚刚') + '<br>申请账号：' + userAccount;
+    row.innerHTML = '<button class="btn line" id="doApply">再提交一次</button>' +
+                    '<button class="btn" id="recheck"><i class="fa-solid fa-rotate"></i> 刷新状态</button>';
+    $('#doApply').onclick = doApply;
+    $('#recheck').onclick = () => { renderApply(); toast('已重新查询'); };
+    return;
+  }
+
+  $('#applyIcon').className = 'fa-solid fa-user-shield';
+  $('#applyTitle').textContent = '想帮忙管点事？';
+  $('#applyDesc').textContent = '申请普通管理员：能审核待审帖子、删违规帖、处理举报。点下面的按钮直接把申请发到作者那儿，不用自己写内容。';
+  row.innerHTML = '<button class="btn" id="doApply"><i class="fa-solid fa-paper-plane"></i> 申请管理员</button>';
+  $('#doApply').onclick = doApply;
+}
+
+if (APPLY_MODE){
+  document.title = '申请管理员 · CloudNestYE';
+}
+renderApply();
+window.addEventListener('pageshow', renderApply);
+
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>{ el.style.display='none'; }, 2600);
+}
+</script>
+</body>
+</html>

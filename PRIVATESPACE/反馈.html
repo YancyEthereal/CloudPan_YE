@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#F9F9FF">
+<title>反馈 · CloudPan</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{
+--md-primary:#485E8E;--md-on-primary:#FFFFFF;--md-primary-container:#D8E2FF;--md-on-primary-container:#001A41;
+--md-surface:#F9F9FF;--md-surface-container:#EDEEF7;--md-surface-container-high:#E2E3EC;
+--md-on-surface:#1A1B21;--md-on-surface-variant:#44464F;--md-outline:#757780;--md-outline-variant:#C5C6D0;
+--md-error:#B3261E;--md-error-container:#F9DEDC;--md-on-error-container:#410E0B;
+--radius-xs:8px;--radius-sm:12px;--radius-md:16px;--radius-lg:28px;
+}
+html.dark-mode{
+--md-primary:#B6C5EE;--md-on-primary:#0A1B33;--md-primary-container:#2F4470;--md-on-primary-container:#D8E2FF;
+--md-surface:#121318;--md-surface-container:#1C1D24;--md-surface-container-high:#26272F;
+--md-on-surface:#E4E5EC;--md-on-surface-variant:#B9BBC6;--md-outline:#8E909A;--md-outline-variant:#3A3C45;
+--md-error:#F2B8B5;--md-error-container:#8C1D18;--md-on-error-container:#F9DEDC;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-y}
+body{font-family:"Roboto","Noto Sans SC",system-ui,-apple-system,sans-serif;background:var(--md-surface);color:var(--md-on-surface);position:fixed;inset:0;padding-top:env(safe-area-inset-top)}
+.page{position:fixed;inset:0;padding:12px 14px 24px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:10}
+.back{position:fixed;left:16px;top:calc(16px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:none;background:var(--md-surface-container-high);color:var(--md-on-surface-variant);display:grid;place-items:center;cursor:pointer;z-index:20;transition:background .15s}
+.back:active{background:var(--md-surface-container)}
+.wrap{width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:1.15rem;font-weight:600;text-align:center;color:var(--md-on-surface);margin-top:8px}
+p.sub{font-size:.8rem;color:var(--md-on-surface-variant);text-align:center;line-height:1.6}
+.card{background:var(--md-surface-container);border:none;border-radius:var(--radius-md);padding:20px 18px;display:flex;flex-direction:column;gap:14px}
+label.title{font-size:.8rem;font-weight:600;color:var(--md-on-surface-variant)}
+input,textarea{width:100%;border:none;border-radius:var(--radius-xs);background:var(--md-surface-container-high);color:var(--md-on-surface);padding:14px;font-size:.86rem;outline:none;font-family:inherit;line-height:1.5}
+input:focus,textarea:focus{box-shadow:0 0 0 2px var(--md-primary)}
+textarea{resize:vertical;min-height:130px}
+.btn{border:none;border-radius:var(--radius-lg);padding:14px;font-size:.9rem;font-weight:500;background:var(--md-primary);color:var(--md-on-primary);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .1s;font-family:inherit}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+#toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#2B2F3A;color:#F5F6FA;font-size:.8rem;padding:10px 18px;border-radius:var(--radius-xs);z-index:99;display:none;max-width:86vw;text-align:center}
+</style>
+</head>
+<body>
+<button class="back" onclick="history.length>1?history.back():location.href='用户协议.html'"><i class="fa-solid fa-arrow-left"></i></button>
+<div class="page">
+<div class="wrap">
+<h1>反馈</h1>
+<p class="sub">这里可以直接给我留言，我会不定期查看。<br>提交时会自动使用你当前登录的账号。</p>
+
+<div class="card">
+<label class="title">当前账号</label>
+<input id="who" readonly placeholder="正在获取本地登录账号...">
+<label class="title">反馈内容</label>
+<textarea id="content" placeholder="遇到了什么问题、有什么建议、想让我帮忙的事，都可以写在这里"></textarea>
+<button class="btn" id="submit"><i class="fa-solid fa-paper-plane"></i> 提交反馈</button>
+</div>
+</div>
+</div>
+<div id="toast"></div>
+
+<script>
+const API = { appid:'2804', key:'1792579441', base:'https://yunju.99kpk.top/API/' };
+const $ = s => document.querySelector(s);
+
+let userAccount = '';
+let displayName = '';
+
+try {
+  const u = JSON.parse(localStorage.getItem('currentUser') || 'null');
+  if (u) {
+    userAccount = u.user || u.username || u.account || '';
+    displayName = u.name || u.username || u.user || '用户';
+    if (userAccount) {
+      $('#who').value = displayName + (displayName !== userAccount ? ' (' + userAccount + ')' : '');
+    } else {
+      $('#who').value = '未获取到账号信息';
+      $('#who').style.color = 'var(--md-error)';
+    }
+  } else {
+    $('#who').value = '未登录';
+    $('#who').style.color = 'var(--md-error)';
+    $('#submit').disabled = true;
+    $('#submit').textContent = '请先登录';
+  }
+} catch(e) {
+  $('#who').value = '读取本地登录状态失败';
+}
+
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>{ el.style.display='none'; }, 2600);
+}
+
+async function submitFeedback(){
+  if (!userAccount) {
+    toast('获取不到登录账号，请重新登录');
+    return;
+  }
+  
+  const content = $('#content').value.trim();
+  if(!content){ toast('请填写反馈内容'); return; }
+  
+  const btn = $('#submit');
+  btn.disabled = true;
+  const old = btn.innerHTML;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 提交中...';
+  
+  try {
+    const fd = new FormData();
+    fd.append('appid', API.appid);
+    fd.append('key', API.key);
+    fd.append('user', userAccount);
+    fd.append('content', content);
+    
+    const r = await fetch(API.base + 'fk_tj.php', { method:'POST', body: fd });
+    const d = await r.json();
+    
+    if(String(d.code) === '1'){
+      toast('已收到，谢谢你的反馈');
+      $('#content').value = '';
+    } else {
+      toast(d.msg || '提交失败');
+    }
+  } catch(e){
+    toast('网络错误：' + (e.message||e));
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = old;
+  }
+}
+
+$('#submit').addEventListener('click', submitFeedback);
+</script>
+</body>
+</html>

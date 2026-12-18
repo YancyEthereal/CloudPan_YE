@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>聊天室</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1a1d27;--ink2:#8b94a3;--line:#eef1f6;--primary:#3b6eff;--primary-2:#eef3ff;--primary-3:#2f5ce0;--shadow:0 8px 24px -6px rgba(18,28,45,.08);--radius-sm:14px;--error:#ef4444;--official:#38bdf8;--admin-red:#e11d48}
+html.dark-mode{--bg:#12141c;--card:#1c1f2b;--ink:#e2e8f0;--ink2:#64748b;--line:#2a2e3d;--primary:#5c85ff;--primary-2:#223155;--primary-3:#82a0ff;--shadow:0 8px 24px -6px rgba(0,0,0,.4);--official:#7dd3fc;--admin-red:#fb7185}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none;touch-action:pan-y}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden;transition:background .3s,color .3s}
+.app{height:100vh;height:100dvh;max-height:100dvh;display:flex;flex-direction:column;max-width:720px;margin:0 auto;background:var(--bg);padding-top:env(safe-area-inset-top)}
+.m-head{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;flex:none;gap:8px;border-bottom:1px solid var(--line);background:var(--card)}
+.m-head .title{font-weight:800;font-size:.98rem;display:flex;align-items:center;gap:6px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-head .title i{color:var(--primary-3)}
+.m-head .title .at-badge{background:var(--error);color:#fff;font-size:.6rem;font-weight:700;border-radius:999px;padding:1px 6px;margin-left:6px;min-width:18px;text-align:center}
+.m-head .right{display:flex;gap:8px;align-items:center;flex:none}
+.icon-btn{height:34px;min-width:34px;padding:0 8px;border-radius:17px;border:1px solid var(--line);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:5px;font-size:.78rem;font-weight:600;cursor:pointer;flex:none}
+.chat-box{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;flex-direction:column;max-width:100%;align-items:flex-start}
+.msg .bubble-row{display:flex;align-items:flex-end;gap:6px;max-width:100%}
+.msg.mine .bubble-row{flex-direction:row-reverse}
+.msg .bubble{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:9px 13px;font-size:.86rem;line-height:1.5;max-width:78%;word-break:break-word;box-shadow:var(--shadow);position:relative}
+.msg .bubble a{color:var(--primary-3);text-decoration:underline;word-break:break-all}
+.msg .meta{display:flex;align-items:center;gap:8px;margin-top:4px;padding:0 4px;font-size:.64rem;color:var(--ink2);max-width:78%}
+.msg .meta .name{font-weight:700;color:var(--primary-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%;display:flex;align-items:center;gap:4px;cursor:pointer}
+.msg .meta .name.official{color:var(--official)}
+.msg .meta .name.admin{color:var(--admin-red)}
+.msg .meta .time{margin-left:auto;white-space:nowrap;opacity:.85}
+.msg .meta .recall{color:var(--error);font-size:.64rem;cursor:pointer;font-weight:600;margin-left:6px}
+.msg.mine{align-items:flex-end}
+.msg.mine .bubble{background:var(--primary-2);border-color:var(--primary)}
+.msg.mine .meta{flex-direction:row}
+.msg.mine .meta .time{margin-left:0;margin-right:0}
+.msg.mine .meta .name{margin-left:auto}
+.msg .bubble img.chat-img{width:120px;height:120px;object-fit:cover;border-radius:10px;display:block;cursor:pointer;border:1px solid var(--line);background:#f5f7fb}
+.msg .bubble .file-card{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;min-width:180px;max-width:100%;cursor:pointer}
+.file-card .fi{width:34px;height:34px;border-radius:8px;background:var(--primary-2);display:grid;place-items:center;flex:none;color:var(--primary-3)}
+.file-card .fm{flex:1;min-width:0}
+.file-card .fm b{display:block;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-card .fm span{font-size:.64rem;color:var(--ink2)}
+.file-card .dl{flex:none;width:30px;height:30px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;cursor:pointer;font-size:.75rem;text-decoration:none}
+.recalled{font-style:italic;color:var(--ink2);font-size:.8rem}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--ink2);font-size:.82rem;padding:40px 0;text-align:center}
+.empty i{font-size:2rem;opacity:.4}
+.bar{flex:none;display:flex;gap:8px;align-items:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);position:relative}
+.bar input{flex:1;padding:10px 14px;background:var(--bg);border:1px solid var(--line);border-radius:22px;font-size:.9rem;color:var(--ink);outline:none;font-family:inherit;min-width:0}
+.bar input:focus{border-color:var(--primary)}
+.bar .send{background:var(--primary);color:#fff;border:none;border-radius:22px;padding:10px 14px;font-weight:700;font-size:.82rem;display:flex;align-items:center;gap:6px;cursor:pointer;flex:none}
+.avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;cursor:pointer;background:var(--primary-2);border:1px solid var(--line)}
+.msg .avatar-wrap{flex:none}
+.sheet-mask{position:fixed;inset:0;background:rgba(8,12,22,.44);opacity:0;pointer-events:none;transition:opacity .24s;z-index:900}
+.sheet-mask.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:901;background:var(--card);border-radius:24px 24px 0 0;box-shadow:0 -14px 44px rgba(10,16,30,.20);padding:6px 12px calc(14px + env(safe-area-inset-bottom));transform:translateY(calc(100% + 180px));visibility:hidden;transition:transform .34s cubic-bezier(.22,1.02,.36,1),visibility 0s linear .34s;display:flex;flex-direction:column;gap:6px;will-change:transform;overscroll-behavior:contain}
+.sheet.show{transform:translateY(0);visibility:visible;transition:transform .34s cubic-bezier(.22,1.02,.36,1),visibility 0s linear 0s}
+.sheet .grip{width:40px;height:4px;border-radius:999px;background:var(--line);margin:6px auto 10px;flex:none}
+.sheet .sh-title{font-size:.7rem;font-weight:700;color:var(--ink2);letter-spacing:.08em;padding:0 10px 6px}
+.sheet-item{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border:none;border-radius:18px;background:transparent;color:var(--ink);font-family:inherit;font-size:.94rem;font-weight:600;text-align:left;cursor:pointer;transition:background .15s}
+.sheet-item:active{background:var(--bg)}
+.sheet-item i{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--primary-2);color:var(--primary-3);font-size:1.05rem;flex:none}
+.sheet-item .txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sheet-item .txt small{font-size:.7rem;font-weight:500;color:var(--ink2)}
+.sheet-cancel{margin-top:6px;padding:14px;border:none;border-radius:18px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:.9rem;font-weight:700;cursor:pointer;flex:none}
+.sheet-cancel:active{opacity:.65}
+.mention-pop{position:absolute;bottom:calc(100% + 6px);left:12px;right:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);max-height:180px;overflow-y:auto;display:none;z-index:50}
+.mention-pop.show{display:block}
+.mention-item{padding:10px 14px;font-size:.84rem;cursor:pointer;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.mention-item:last-child{border-bottom:none}
+.mention-item:active{background:var(--bg)}
+.mention-item b{color:var(--primary-3);display:flex;align-items:center;gap:4px}
+.mention-item small{color:var(--ink2);font-size:.7rem}
+.toast-wrap{position:fixed;left:0;right:0;bottom:calc(80px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:999}
+.toast{background:rgba(30,36,55,.92);color:#fff;font-size:.78rem;font-weight:500;padding:9px 18px;border-radius:999px;max-width:86vw;text-align:center}
+.preview-mask{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:2000;display:none;align-items:center;justify-content:center;padding:16px}
+.preview-mask.show{display:flex}
+.preview-mask img{max-width:100%;max-height:80vh;object-fit:contain;border-radius:8px;background:#fff}
+.preview-mask .close{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;border:none;display:grid;place-items:center;cursor:pointer;font-size:1.1rem}
+.preview-mask .dl{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);height:44px;padding:0 22px;border-radius:22px;background:var(--primary);color:#fff;border:none;display:flex;align-items:center;gap:8px;font-size:.86rem;font-weight:700;cursor:pointer;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.profile-mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:3000;padding:20px;align-items:center;justify-content:center}
+.profile-mask.show{display:flex}
+.profile-mask.mine{justify-content:flex-end;padding-right:24px}
+.profile-mask.other{justify-content:flex-start;padding-left:24px}
+.profile-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;width:100%;max-width:320px;box-shadow:var(--shadow);text-align:center}
+.profile-card .avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;background:var(--primary-2);margin:0 auto 10px;border:1px solid var(--line);cursor:default}
+.profile-card .name{font-size:1.05rem;font-weight:800;color:var(--ink)}
+.profile-card .sign{font-size:.78rem;color:var(--ink2);margin-top:6px;min-height:18px;word-break:break-word}
+.pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;text-align:left}
+.pf-grid .pf-item{background:var(--bg);border-radius:10px;padding:8px 10px;border:1px solid var(--line)}
+.pf-grid .pf-item span{display:block;font-size:.64rem;color:var(--ink2)}
+.pf-grid .pf-item b{display:block;font-size:.82rem;color:var(--ink);margin-top:2px;word-break:break-all}
+.profile-card .btn-close{margin-top:16px;width:100%;padding:10px;border-radius:10px;border:none;background:var(--primary);color:#fff;font-weight:700;font-size:.86rem;cursor:pointer}
+input[type=file]{display:none}
+@media (min-width:800px){.app{max-width:820px;border-left:1px solid var(--line);border-right:1px solid var(--line)}.msg .bubble,.msg .meta{max-width:64%}.msg .bubble img.chat-img{width:140px;height:140px}}
+@media (min-width:1100px){.app{max-width:960px}.msg .bubble,.msg .meta{max-width:58%}}
+@media (orientation:landscape) and (max-height:520px){.m-head{padding:4px 10px}.bar{padding:6px 10px calc(6px + env(safe-area-inset-bottom))}.chat-box{padding:8px 12px;gap:8px}.msg .bubble img.chat-img{width:90px;height:90px}}
+</style>
+<script>
+(function(){function yes(v){return v===true||v===1||v==='1'||v==='true'}function read(){var wc=window.webcat;if(!wc||!wc.ext||!wc.ext.readFile)return;wc.ext.readFile('root','/storage/emulated/0/云网盘ye/settings.json').then(function(r){var o={};try{o=JSON.parse((r&&r.content)||'{}')}catch(e){return}if(o.darkMode!==undefined)document.documentElement.classList.toggle('dark-mode',yes(o.darkMode))}).catch(function(){})}if(window.webcat)read();else{var n=0,t=setInterval(function(){if(window.webcat){clearInterval(t);read()}else if(++n>60){clearInterval(t)}},50)}})();
+</script>
+</head>
+<body>
+<div class="app">
+<header class="m-head">
+<button class="icon-btn" id="btnBack" title="退出"><i class="fa-solid fa-chevron-left"></i></button>
+<div class="title"><i class="fa-solid fa-comments"></i>聊天室</div>
+<div class="right">
+<button class="icon-btn" id="btnAdmin" title="管理员管理" style="display:none"><i class="fa-solid fa-user-shield"></i></button>
+<button class="icon-btn" id="btnMe" title="我的资料"><i class="fa-solid fa-user"></i></button>
+<button class="icon-btn" id="btnTheme"><i class="fa-solid fa-moon"></i></button>
+</div>
+</header>
+<div class="chat-box" id="chatBox"><div class="empty"><i class="fa-regular fa-comments"></i>还没有消息，说点什么吧</div></div>
+<div class="bar">
+<button class="icon-btn" id="btnPlus" title="发送图片或文件"><i class="fa-solid fa-plus"></i></button>
+<input type="text" id="chatInput" placeholder="输入消息，@名称 可艾特…">
+<button class="send" id="btnSend"><i class="fa-solid fa-paper-plane"></i>发送</button>
+<div class="mention-pop" id="mentionPop"></div>
+</div>
+<input type="file" id="fileAny" multiple>
+<input type="file" id="fileImage" accept="image/*" multiple>
+</div>
+<div class="sheet-mask" id="pickMask"></div>
+<div class="sheet" id="pickSheet" role="dialog" aria-modal="true">
+<div class="grip"></div>
+<div class="sh-title">发送内容</div>
+<button class="sheet-item" id="pickImageItem"><i class="fa-regular fa-image"></i><span class="txt">选择图片<small>从相册中挑选照片</small></span></button>
+<button class="sheet-item" id="pickFileItem"><i class="fa-regular fa-file"></i><span class="txt">选择文件<small>打开文件管理</small></span></button>
+<button class="sheet-cancel" id="pickCancel">取消</button>
+</div>
+<div class="sheet-mask" id="adminMask"></div>
+<div class="sheet" id="adminSheet" role="dialog" aria-modal="true">
+<div class="grip"></div>
+<div class="sh-title">管理员管理</div>
+<div style="padding:0 10px 6px;display:flex;gap:8px;flex-wrap:wrap">
+<input type="text" id="adminInput" placeholder="输入用户账号" style="flex:1;min-width:0;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;font-size:.84rem;color:var(--ink);outline:none;font-family:inherit">
+<button class="btn" id="adminAddBtn" style="background:var(--primary);color:#fff;border:none;border-radius:12px;padding:10px 14px;font-weight:700;font-size:.8rem;cursor:pointer">添加</button>
+</div>
+<div id="adminListBox" style="padding:0 10px;max-height:200px;overflow-y:auto"></div>
+<button class="sheet-cancel" id="adminCancel">关闭</button>
+</div>
+<div class="preview-mask" id="previewMask">
+<button class="close" id="previewClose"><i class="fa-solid fa-xmark"></i></button>
+<img id="previewImg" alt="">
+<a class="dl" id="previewDl" download><i class="fa-solid fa-download"></i>下载图片</a>
+</div>
+<div class="profile-mask" id="profileMask">
+<div class="profile-card">
+<img class="avatar" id="pfAvatar" alt="">
+<div class="name" id="pfName">—</div>
+<div class="sign" id="pfSign">—</div>
+<div class="pf-grid" id="pfGrid"></div>
+<button class="btn-close" id="pfClose">关闭</button>
+</div>
+</div>
+<div class="toast-wrap" id="toastWrap"></div>
+<script>
+var API={appid:'2804',key:'1792579441',backstage:'3869810267',password:'1213141516qwe',base:'https://yunju.99kpk.top/API/',chatBase:'https://yunju.99kpk.top/chat/',uploadUrl:'https://yunju.99kpk.top/FileUpload.php'};
+var OWNER_IDS=['3869810267','2018610369'];
+var pollTimer=null,lastMsgs=[],userCache={},userQQCache={},isOfficial=false,isAdmin=false;
+function toast(m){var w=document.getElementById('toastWrap');var t=document.createElement('div');t.className='toast';t.textContent=m;w.appendChild(t);setTimeout(function(){t.remove()},2400)}
+function getCurrentUser(){try{return JSON.parse(localStorage.getItem('currentUser')||'null')}catch(e){return null}}
+function defAvatar(){return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Ccircle cx='38' cy='38' r='38' fill='%23eef3ff'/%3E%3Ccircle cx='38' cy='30' r='12' fill='%235e6a8a'/%3E%3Cpath d='M17 64c0-11 9-20 21-20s21 9 21 20' fill='%235e6a8a'/%3E%3C/svg%3E"}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function getQQAvatar(qq){if(!qq)return '';return 'https://q1.qlogo.cn/g?b=qq&nk='+encodeURIComponent(qq)+'&s=100'}
+function initTheme(){var d=false;try{d=localStorage.getItem('darkMode')==='1'}catch(e){}document.documentElement.classList.toggle('dark-mode',d);document.getElementById('btnTheme').innerHTML=d?'<i class="fa-solid fa-sun"></i>':'<i class="fa-solid fa-moon"></i>'}
+function setTheme(d){document.documentElement.classList.toggle('dark-mode',d);try{localStorage.setItem('darkMode',d?'1':'0')}catch(e){}document.getElementById('btnTheme').innerHTML=d?'<i class="fa-solid fa-sun"></i>':'<i class="fa-solid fa-moon"></i>'}
+document.getElementById('btnTheme').addEventListener('click',function(){setTheme(!document.documentElement.classList.contains('dark-mode'))});
+function chatReq(api,params){var all=Object.assign({appid:API.appid,key:API.key},params||{});var fd=new FormData();Object.keys(all).forEach(function(k){fd.append(k,all[k])});return fetch(API.chatBase+api,{method:'POST',body:fd}).then(function(r){return r.json()}).catch(function(){return{code:-99,msg:'网络错误'}})}
+function chatReqOfficial(api,params){var all=Object.assign({appid:API.appid,key:API.key,backstage:API.backstage,password:API.password},params||{});var fd=new FormData();Object.keys(all).forEach(function(k){fd.append(k,all[k])});return fetch(API.chatBase+api,{method:'POST',body:fd}).then(function(r){return r.json()}).catch(function(){return{code:-99,msg:'网络错误'}})}
+function getMyNames(){var u=getCurrentUser();if(!u||!u.user)return[];var arr=[String(u.user)];var n=userCache[u.user];if(n&&arr.indexOf(n)<0)arr.push(n);return arr}
+function getReadAtIds(){try{return JSON.parse(localStorage.getItem('readAtIds')||'[]')}catch(e){return[]}}
+function markAtRead(ids){if(!ids||!ids.length)return;var set=getReadAtIds();ids.forEach(function(id){if(id&&set.indexOf(String(id))<0)set.push(String(id))});if(set.length>800)set=set.slice(set.length-800);try{localStorage.setItem('readAtIds',JSON.stringify(set))}catch(e){}}
+function updateAtBadge(n){var t=document.querySelector('.m-head .title');if(!t)return;var b=t.querySelector('.at-badge');if(n>0){if(!b){b=document.createElement('span');b.className='at-badge';t.appendChild(b)}b.textContent=n>99?'99+':n}else if(b){b.remove()}}
+function checkMentions(){var names=getMyNames();if(!names.length){updateAtBadge(0);return[]}var u=getCurrentUser();var read=getReadAtIds();var fresh=[];lastMsgs.forEach(function(m){if(m.is_recall===1||m.is_recall==='1')return;if(m.msg_type!=='text'||!m.text)return;if(u&&String(m.sender_user)===String(u.user))return;if(read.indexOf(String(m.msg_id))>-1)return;for(var i=0;i<names.length;i++){if(names[i]&&m.text.indexOf('@'+names[i])>-1){fresh.push(m);break}}});if(fresh.length){toast('你有 '+fresh.length+' 条新的 @ 消息');updateAtBadge(fresh.length)}else{updateAtBadge(0)}return fresh}
+function linkify(el){if(!el)return;var re=/((?:https?:\/\/|ftp:\/\/|www\.)[a-zA-Z0-9\-\._~:\/\?#\[\]@!\$&'\(\)\*\+,;=%]+)/gi;var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null,false);var nodes=[];var n;while(n=walker.nextNode()){if(n.parentNode.tagName==='A')continue;re.lastIndex=0;if(re.test(n.nodeValue))nodes.push(n)}nodes.forEach(function(node){var frag=document.createDocumentFragment();var text=node.nodeValue;var last=0;var m;re.lastIndex=0;while(m=re.exec(text)){if(m.index>last)frag.appendChild(document.createTextNode(text.slice(last,m.index)));var raw=m[0];var href=/^www\./i.test(raw)?'http://'+raw:raw;var a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener';a.textContent=raw;frag.appendChild(a);last=m.index+raw.length}if(last<text.length)frag.appendChild(document.createTextNode(text.slice(last)));node.parentNode.replaceChild(frag,node)})}
+function isImageUrl(url){if(!url)return false;var e=String(url).split('?')[0].split('#')[0].split('.').pop().toLowerCase();return['png','jpg','jpeg','gif','webp','svg','bmp','ico','avif','heic','jfif'].indexOf(e)>-1}
+function fmtTime(ts){if(!ts)return'';var d=new Date(Number(ts)*1000);var p=function(n){return n<10?'0'+n:n};return p(d.getHours())+':'+p(d.getMinutes())}
+function fmtDate(ts){if(!ts)return'';var d=new Date(Number(ts)*1000);var p=function(n){return n<10?'0'+n:n};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function openPreview(src){document.getElementById('previewImg').src=src;document.getElementById('previewDl').href=src;document.getElementById('previewMask').classList.add('show')}
+document.getElementById('previewClose').addEventListener('click',function(){document.getElementById('previewMask').classList.remove('show');document.getElementById('previewImg').src=''});
+document.getElementById('previewMask').addEventListener('click',function(e){if(e.target===this){this.classList.remove('show');document.getElementById('previewImg').src=''}});
+function fetchUserName(user){if(userCache[user])return Promise.resolve(userCache[user]);var fd=new FormData();fd.append('appid',API.appid);fd.append('key',API.key);fd.append('user',user);return fetch(API.base+'user_yhxx.php',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(d){if(String(d.code)==='1'){userCache[user]=d.name||user;if(d.QQ||d.qq)userQQCache[user]=d.QQ||d.qq;return userCache[user]}return user}).catch(function(){return user})}
+function fetchUserQQ(user){if(userQQCache[user])return Promise.resolve(userQQCache[user]);var fd=new FormData();fd.append('appid',API.appid);fd.append('key',API.key);fd.append('user',user);return fetch(API.base+'user_yhxx.php',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(d){if(String(d.code)==='1'){if(d.QQ||d.qq){userQQCache[user]=d.QQ||d.qq}return userQQCache[user]||''}return''}).catch(function(){return''})}
+function getUserAvatarUrl(user){var qq=userQQCache[user];if(qq)return getQQAvatar(qq);return''}
+function openProfile(user){
+var u=getCurrentUser();
+var isMine=u&&String(u.user)===String(user);
+var cachedName=userCache[user];
+var fd=new FormData();
+fd.append('appid',API.appid);fd.append('key',API.key);fd.append('user',user);
+fetch(API.base+'user_yhxx.php',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(d){
+var data=(String(d.code)==='1')?d:{user:user,name:cachedName||user,autograph:'',QQ:'',level:0,exp:0,coin:0,time:0,vip:false};
+var displayName=data.name||cachedName||user;
+userCache[user]=displayName;
+var qq=data.QQ||data.qq||'';
+if(qq)userQQCache[user]=qq;
+var avatarUrl=qq?getQQAvatar(qq):(localStorage.getItem('avatar_'+user)||defAvatar());
+document.getElementById('pfAvatar').src=avatarUrl;
+document.getElementById('pfName').textContent=displayName;
+document.getElementById('pfSign').textContent=data.autograph||'这个人很懒，什么都没写';
+var items=[['账号',user],['QQ',qq||'—'],['等级','Lv.'+(data.level!==undefined?data.level:0)],['经验',data.exp!==undefined?data.exp:'—'],['金币',data.coin!==undefined?data.coin:'—'],['会员',data.vip?'VIP':'非VIP'],['注册时间',data.time?fmtDate(data.time):'—'],['签到',data.sign?'已签到':'未签到']];
+document.getElementById('pfGrid').innerHTML=items.map(function(x){return '<div class="pf-item"><span>'+esc(x[0])+'</span><b>'+esc(x[1]||'—')+'</b></div>'}).join('');
+var mask=document.getElementById('profileMask');
+mask.classList.remove('mine','other');mask.classList.add(isMine?'mine':'other');mask.classList.add('show');
+})
+}
+document.getElementById('pfClose').addEventListener('click',function(){document.getElementById('profileMask').classList.remove('show')});
+document.getElementById('profileMask').addEventListener('click',function(e){if(e.target===this)this.classList.remove('show')});
+var forceBottom=false;
+function renderChat(){
+var box=document.getElementById('chatBox');if(!box)return;
+var u=getCurrentUser();
+var prevTop=box.scrollTop;
+var atBottom=(box.scrollHeight-prevTop-box.clientHeight)<80;
+var atTop=prevTop<8;
+if(!lastMsgs.length){box.innerHTML='<div class="empty"><i class="fa-regular fa-comments"></i>还没有消息，说点什么吧</div>';return}
+box.innerHTML='';
+lastMsgs.forEach(function(m){
+var mine=u&&String(m.sender_user)===String(u.user);
+var div=document.createElement('div');div.className='msg'+(mine?' mine':'');
+var row=document.createElement('div');row.className='bubble-row';
+var av=document.createElement('div');av.className='avatar-wrap';
+var img=document.createElement('img');img.className='avatar';
+var qq=userQQCache[m.sender_user];
+var avatarUrl=qq?getQQAvatar(qq):defAvatar();
+img.src=avatarUrl;
+img.onerror=function(){this.src=defAvatar()};
+img.onclick=(function(uu){return function(){openProfile(uu)}})(m.sender_user);
+av.appendChild(img);
+var b=document.createElement('div');b.className='bubble';
+if(m.is_recall===1||m.is_recall==='1'){
+var r=document.createElement('div');r.className='recalled';r.textContent='该消息已撤回';b.appendChild(r)
+}else if(m.msg_type==='image'||(m.image&&isImageUrl(m.image))){
+var im=document.createElement('img');im.className='chat-img';im.src=m.image;im.onclick=function(){openPreview(m.image)};b.appendChild(im)
+}else if(m.msg_type==='file'||(m.image&&!isImageUrl(m.image))){
+var card=document.createElement('div');card.className='file-card';
+var fi=document.createElement('div');fi.className='fi';fi.innerHTML='<i class="fa-regular fa-file"></i>';
+var fm=document.createElement('div');fm.className='fm';
+var nm=document.createElement('b');nm.textContent=m.text||'文件';
+var sz=document.createElement('span');sz.textContent='点击下载';
+fm.appendChild(nm);fm.appendChild(sz);
+var dl=document.createElement('a');dl.className='dl';dl.href=m.image;dl.download=m.text||'file';dl.innerHTML='<i class="fa-solid fa-download"></i>';
+card.appendChild(fi);card.appendChild(fm);card.appendChild(dl);
+b.appendChild(card)
+}else{
+var t=document.createElement('div');t.textContent=m.text||'';linkify(t);b.appendChild(t)
+}
+var meta=document.createElement('div');meta.className='meta';
+var nm2=document.createElement('div');nm2.className='name';
+var dName=m.sender_name||userCache[m.sender_user]||m.sender_user||'匿名';
+if(m.sender_user&&!userCache[m.sender_user])userCache[m.sender_user]=dName;
+if(m.sender_admin===true||m.sender_admin==='true'){nm2.classList.add('admin')}
+if(m.sender_official===true||m.sender_official==='true'||String(m.sender_user)==='official'){nm2.classList.add('official');dName='官方'}
+nm2.textContent=dName;
+nm2.onclick=(function(uu){return function(){openProfile(uu)}})(m.sender_user);
+var tmm=document.createElement('div');tmm.className='time';tmm.textContent=fmtTime(m.create_time);
+meta.appendChild(nm2);meta.appendChild(tmm);
+if(!m.is_recall){
+var canRecall=false;
+if(isOfficial){canRecall=true}
+else if(isAdmin){canRecall=mine||(String(m.sender_user)!==API.backstage&&!m.sender_official)}
+else{canRecall=mine&&(Date.now()/1000-Number(m.create_time)<=10)}
+if(canRecall){
+var rc=document.createElement('span');rc.className='recall';rc.textContent='撤销';
+rc.onclick=function(e){e.stopPropagation();recallMsg(m.msg_id)};
+meta.appendChild(rc)
+}
+}
+if(mine){row.appendChild(b);row.appendChild(av)}else{row.appendChild(av);row.appendChild(b)}
+div.appendChild(row);div.appendChild(meta);box.appendChild(div);
+});
+if(atBottom||forceBottom){box.scrollTop=box.scrollHeight;forceBottom=false}
+else if(atTop){box.scrollTop=0}
+else{box.scrollTop=Math.min(prevTop,Math.max(0,box.scrollHeight-box.clientHeight))}
+}
+var lastSig='';
+function loadList(silent){
+return chatReq('list.php',{}).then(function(r){
+if(String(r.code)==='1'&&r.data&&Array.isArray(r.data.list)){
+lastMsgs=r.data.list.slice().sort(function(a,b){return Number(a.create_time)-Number(b.create_time)});
+var sig=lastMsgs.map(function(m){return (m.msg_id||'')+':'+m.create_time+':'+(m.is_recall||0)+':'+((m.text||'').length)}).join('|');
+if(silent&&sig===lastSig&&!forceBottom){checkMentions();return}
+lastSig=sig;
+var need=[];
+lastMsgs.forEach(function(m){
+if(m.sender_user&&m.sender_name)userCache[m.sender_user]=m.sender_name;
+else if(m.sender_user&&!userCache[m.sender_user])need.push(fetchUserName(m.sender_user));
+if(m.sender_user&&!userQQCache[m.sender_user])need.push(fetchUserQQ(m.sender_user));
+});
+Promise.all(need).then(function(){renderChat();checkMentions()});
+}else if(!silent){toast(r.msg||'获取消息失败')}
+})}
+function sendText(text){
+var u=getCurrentUser();if(!u||!u.user)return toast('请先登录');
+if(isOfficial){
+return chatReqOfficial('official_send.php',{text:text}).then(function(r){
+if(String(r.code)==='1'){forceBottom=true;loadList(true)}else{toast(r.msg||'发送失败')}
+})
+}
+return chatReq('send.php',{user:u.user,text:text}).then(function(r){
+if(String(r.code)==='1'){forceBottom=true;loadList(true)}else{toast(r.msg||'发送失败')}
+})}
+function sendImageUrl(url,name){
+var u=getCurrentUser();if(!u||!u.user)return toast('请先登录');
+if(isOfficial){
+return chatReqOfficial('official_send.php',{image:url,text:name||''}).then(function(r){
+if(String(r.code)==='1'){forceBottom=true;loadList(true)}else{toast(r.msg||'图片发送失败')}
+})
+}
+return chatReq('send.php',{user:u.user,image:url,text:name||''}).then(function(r){
+if(String(r.code)==='1'){forceBottom=true;loadList(true)}else{toast(r.msg||'图片发送失败')}
+})}
+function sendFileUrl(url,name){
+var u=getCurrentUser();if(!u||!u.user)return toast('请先登录');
+if(isOfficial){
+return chatReqOfficial('official_send.php',{image:url,text:name||'文件'}).then(function(r){
+if(String(r.code)==='1'){forceBottom=true;loadList(true)}else{toast(r.msg||'文件发送失败')}
+})
+}
+return chatReq('send.php',{user:u.user,image:url,text:name||'文件'}).then(function(r){
+if(String(r.code)==='1'){forceBottom=true;loadList(true)}else{toast(r.msg||'文件发送失败')}
+})}
+function uploadFile(file){
+var ALLOW=['png','jpg','jpeg','gif','webp'];
+var ext=(file.name.split('.').pop()||'').toLowerCase();
+var isImg=ALLOW.indexOf(ext)>-1;
+if(isImg&&file.size>5*1024*1024){return Promise.reject('图片不能超过5MB')}
+return new Promise(function(resolve,reject){
+var fd=new FormData();
+fd.append('backstage',API.backstage);
+fd.append('appid',API.appid);
+fd.append('key',API.key);
+fd.append('file',file);
+fetch(API.uploadUrl,{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(d){
+if(String(d.code)==='1'&&d.url){resolve(d)}else{reject(d.msg||'上传失败')}
+}).catch(function(e){reject(e&&e.message||'上传失败')})
+})}
+function recallMsg(msgId){
+if(isOfficial){
+return chatReqOfficial('recall.php',{msg_id:msgId}).then(function(r){
+if(String(r.code)==='1'){toast('已撤回');loadList(true)}else{toast(r.msg||'撤回失败')}
+})
+}
+var u=getCurrentUser();if(!u||!u.user)return toast('请先登录');
+return chatReq('recall.php',{user:u.user,msg_id:msgId}).then(function(r){
+if(String(r.code)==='1'){toast('已撤回');loadList(true)}else{toast(r.msg||'撤回失败')}
+})}
+function mentionList(){var members=[];lastMsgs.forEach(function(m){if(m.sender_user&&members.indexOf(m.sender_user)<0)members.push(m.sender_user)});return members}
+function showMentionPop(keyword){
+var pop=document.getElementById('mentionPop');
+var list=mentionList().filter(function(u){var dName=userCache[u]||u;return dName.indexOf(keyword)>-1||u.indexOf(keyword)>-1});
+if(!list.length){pop.classList.remove('show');return}
+pop.innerHTML=list.map(function(u){var dName=userCache[u]||u;return '<div class="mention-item" data-user="'+esc(u)+'" data-name="'+esc(dName)+'"><b>@'+esc(dName)+'</b><small>账号: '+esc(u)+'</small></div>'}).join('');
+pop.classList.add('show');
+Array.prototype.forEach.call(pop.querySelectorAll('.mention-item'),function(el){
+el.addEventListener('click',function(){
+var user=el.getAttribute('data-user');
+var name=el.getAttribute('data-name');
+var inp=document.getElementById('chatInput');var v=inp.value;var atPos=v.lastIndexOf('@');
+if(atPos>-1){v=v.slice(0,atPos)+'@'+name+' '}else{v+='@'+name+' '}
+inp.value=v;inp.focus();pop.classList.remove('show')
+})})}
+function initAdminUI(){
+var sheet=document.getElementById('adminSheet');
+var mask=document.getElementById('adminMask');
+function openA(){mask.classList.add('show');void sheet.offsetHeight;sheet.classList.add('show');loadAdminList()}
+function closeA(){sheet.classList.remove('show');mask.classList.remove('show')}
+document.getElementById('btnAdmin').addEventListener('click',openA);
+document.getElementById('adminCancel').addEventListener('click',closeA);
+mask.addEventListener('click',closeA);
+document.getElementById('adminAddBtn').addEventListener('click',function(){
+var acc=document.getElementById('adminInput').value.trim();
+if(!acc)return toast('输入账号');
+chatReqOfficial('set_admin.php',{action:'add',user:acc}).then(function(r){
+if(String(r.code)==='1'){toast('已添加');document.getElementById('adminInput').value='';loadAdminList()}else{toast(r.msg||'添加失败')}
+})});
+}
+function loadAdminList(){
+var box=document.getElementById('adminListBox');
+box.innerHTML='<div style="padding:10px;font-size:.76rem;color:var(--ink2)">加载中…</div>';
+chatReqOfficial('set_admin.php',{action:'list'}).then(function(r){
+if(String(r.code)==='1'&&r.data&&Array.isArray(r.data.admins)){
+var admins=r.data.admins;
+if(!admins.length){box.innerHTML='<div style="padding:10px;font-size:.76rem;color:var(--ink2)">暂无管理员</div>';return}
+box.innerHTML=admins.map(function(a){return '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span style="font-size:.82rem">'+esc(a)+'</span><button class="btn" data-acc="'+esc(a)+'" style="background:rgba(239,68,68,.12);color:var(--error);border:none;border-radius:8px;padding:6px 10px;font-size:.72rem;font-weight:700;cursor:pointer">移除</button></div>'}).join('');
+Array.prototype.forEach.call(box.querySelectorAll('button[data-acc]'),function(b){
+b.addEventListener('click',function(){
+var acc=b.getAttribute('data-acc');
+if(!confirm('移除 '+acc+' 的管理员？'))return;
+chatReqOfficial('set_admin.php',{action:'del',user:acc}).then(function(r2){
+if(String(r2.code)==='1'){toast('已移除');loadAdminList()}else{toast(r2.msg||'移除失败')}
+})})})}else{box.innerHTML='<div style="padding:10px;font-size:.76rem;color:var(--error)">'+(r&&r.msg||'加载失败')+'</div>'}
+})}
+function initUI(){
+var input=document.getElementById('chatInput');
+var sendBtn=document.getElementById('btnSend');
+var plusBtn=document.getElementById('btnPlus');
+var fileAny=document.getElementById('fileAny');
+document.getElementById('btnBack').addEventListener('click',function(){location.href='index.html'});
+document.getElementById('btnMe').addEventListener('click',function(){var u=getCurrentUser();if(u&&u.user)openProfile(u.user);else toast('请先登录')});
+if(sendBtn){sendBtn.addEventListener('click',function(){var v=input.value.trim();if(!v)return;input.value='';sendText(v)})}
+if(input){input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();sendBtn.click()}});input.addEventListener('input',function(){var v=this.value;var atPos=v.lastIndexOf('@');if(atPos>-1&&v.length-atPos<=15){showMentionPop(v.slice(atPos+1))}else{document.getElementById('mentionPop').classList.remove('show')}});input.addEventListener('blur',function(){setTimeout(function(){document.getElementById('mentionPop').classList.remove('show')},150)})}
+var fileImage=document.getElementById('fileImage');
+var pickSheet=document.getElementById('pickSheet');
+var pickMask=document.getElementById('pickMask');
+function openPick(){pickMask.classList.add('show');void pickSheet.offsetHeight;pickSheet.classList.add('show')}
+function closePick(){pickSheet.classList.remove('show');pickMask.classList.remove('show')}
+function handlePicked(fileList){
+var files=Array.prototype.slice.call(fileList||[]);
+if(!files.length)return;
+var chain=Promise.resolve();
+files.forEach(function(f){
+chain=chain.then(function(){
+toast('正在上传「'+f.name+'」...');
+return uploadFile(f).then(function(d){
+if(isImageUrl(d.url)){return sendImageUrl(d.url,f.name)}else{return sendFileUrl(d.url,f.name)}
+}).catch(function(msg){toast('「'+f.name+'」上传失败：'+(msg||'未知错误'))})
+})});
+chain.then(function(){fileAny.value='';fileImage.value=''})
+}
+function pickTarget(input){closePick();try{input.click()}catch(e){}}
+if(plusBtn&&fileAny&&fileImage&&pickSheet){
+var plusLock=0;
+function firePick(){var t=Date.now();if(t-plusLock<300)return;plusLock=t;openPick()}
+plusBtn.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();firePick()},{passive:false});
+plusBtn.addEventListener('touchstart',function(e){e.stopPropagation();firePick()},{passive:true});
+plusBtn.addEventListener('click',function(e){e.stopPropagation();firePick()});
+pickMask.addEventListener('click',closePick);
+document.getElementById('pickCancel').addEventListener('click',function(e){e.stopPropagation();closePick()});
+document.getElementById('pickImageItem').addEventListener('click',function(e){e.stopPropagation();pickTarget(fileImage)});
+document.getElementById('pickFileItem').addEventListener('click',function(e){e.stopPropagation();pickTarget(fileAny)});
+pickSheet.addEventListener('click',function(e){e.stopPropagation()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closePick()});
+fileImage.addEventListener('change',function(e){handlePicked(e.target.files)});
+fileAny.addEventListener('change',function(e){handlePicked(e.target.files)});
+}
+var box=document.getElementById('chatBox');
+box.addEventListener('scroll',function(){
+if(box.scrollHeight-box.scrollTop-box.clientHeight<60){
+var ids=[];lastMsgs.forEach(function(m){if(m.msg_id)ids.push(String(m.msg_id))});
+markAtRead(ids);updateAtBadge(0)
+}}) }
+function startPoll(){loadList();if(pollTimer)clearInterval(pollTimer);pollTimer=setInterval(function(){loadList(true)},10000)}
+if(window.visualViewport){var bar=document.querySelector('.bar');visualViewport.addEventListener('resize',function(){var off=window.innerHeight-visualViewport.height-visualViewport.offsetTop;bar.style.transform=off>0?'translateY(-'+off+'px)':''})}
+document.addEventListener('gesturestart',function(e){e.preventDefault()});
+document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});
+if(window.self!==window.top){document.body.classList.add('in-iframe')}
+async function checkIdentity(){
+var u=getCurrentUser();
+if(!u||!u.user)return;
+var fd=new FormData();
+fd.append('appid',API.appid);fd.append('key',API.key);fd.append('user',u.user);
+try{
+var r=await fetch(API.base+'user_yhxx.php',{method:'POST',body:fd}).then(function(r){return r.json()});
+if(String(r.code)==='1'){
+var qq=String(r.QQ||r.qq||'');
+userQQCache[u.user]=qq;
+userCache[u.user]=r.name||u.user;
+if(OWNER_IDS.indexOf(qq)>=0||OWNER_IDS.indexOf(String(u.user))>=0){
+isOfficial=true;
+document.getElementById('btnAdmin').style.display='flex';
+}
+}
+}catch(e){}
+try{
+var r2=await chatReq('list.php',{});
+if(String(r2.code)==='1'&&r2.data&&Array.isArray(r2.data.admins)&&r2.data.admins.length){
+if(r2.data.admins.indexOf(u.user)>-1)isAdmin=true;
+}
+}catch(e){}
+}
+initTheme();initUI();initAdminUI();checkIdentity();startPoll();
+</script>
+</body>
+</html>

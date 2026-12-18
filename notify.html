@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#F7F8FC">
+<title>通知 · CloudNestYE</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{
+--md-primary:#485E8E;--md-on-primary:#FFFFFF;--md-primary-container:#E3E9F7;--md-on-primary-container:#1B2A4A;
+--md-surface:#F7F8FC;--md-surface-container:#FFFFFF;--md-surface-container-high:#EDEFF6;
+--md-on-surface:#171923;--md-on-surface-variant:#5A6072;--md-outline-variant:#E6E8F0;
+--md-error:#B3261E;--md-ok:#1D7A4C;
+--shadow-1:0 1px 2px rgba(20,30,60,.04),0 6px 20px -8px rgba(20,30,60,.14);
+}
+html.dark-mode{
+--md-primary:#8FA5DA;--md-on-primary:#0B1224;--md-primary-container:#27314C;--md-on-primary-container:#D7E0F6;
+--md-surface:#0F1117;--md-surface-container:#191C24;--md-surface-container-high:#232732;
+--md-on-surface:#E8EAF2;--md-on-surface-variant:#9AA1B4;--md-outline-variant:#2A2E3A;--md-error:#F2B8B5;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:"Roboto","Noto Sans SC",system-ui,-apple-system,sans-serif;background:var(--md-surface);color:var(--md-on-surface);min-height:100vh;padding-top:env(safe-area-inset-top);padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.topbar{display:flex;align-items:center;gap:10px;padding:10px 16px 6px}
+.round-btn{width:40px;height:40px;flex:none;border-radius:14px;border:1px solid var(--md-outline-variant);background:var(--md-surface-container);color:var(--md-on-surface);display:grid;place-items:center;font-size:.92rem;cursor:pointer}
+.round-btn:active{transform:scale(.93)}
+.topbar .tt{flex:1;text-align:center;font-size:1rem;font-weight:700}
+.hero{padding:6px 20px 14px}
+.hero .kicker{font-size:.6rem;font-weight:700;letter-spacing:.2em;color:var(--md-primary);opacity:.8}
+.hero h1{font-size:1.3rem;font-weight:800;margin-top:5px}
+.hero p{font-size:.74rem;color:var(--md-on-surface-variant);margin-top:5px}
+
+.seg{display:flex;gap:4px;margin:0 16px 12px;padding:4px;background:var(--md-surface-container-high);border-radius:999px}
+.seg button{flex:1;padding:8px 4px;border:none;border-radius:999px;background:transparent;color:var(--md-on-surface-variant);font-family:inherit;font-size:.76rem;font-weight:700;cursor:pointer}
+.seg button.on{background:var(--md-surface-container);color:var(--md-primary);box-shadow:0 2px 10px -2px rgba(20,30,60,.18)}
+
+.bar{display:flex;gap:8px;padding:0 16px 12px}
+.bar button{flex:1;padding:9px;border:1px solid var(--md-outline-variant);border-radius:12px;background:var(--md-surface-container);color:var(--md-on-surface-variant);font-family:inherit;font-size:.74rem;font-weight:600;cursor:pointer}
+
+.list{padding:0 16px;display:flex;flex-direction:column;gap:10px}
+.item{background:var(--md-surface-container);border-radius:16px;padding:14px;box-shadow:var(--shadow-1);display:flex;flex-direction:column;gap:7px;cursor:pointer;position:relative}
+.item.unread{border-left:3px solid var(--md-primary)}
+.item h3{font-size:.84rem;font-weight:700;display:flex;align-items:center;gap:7px}
+.item h3 .dot{width:7px;height:7px;border-radius:50%;background:var(--md-primary);flex:none}
+.item p{font-size:.78rem;line-height:1.65;color:var(--md-on-surface-variant);white-space:pre-wrap;word-break:break-word}
+.item .foot{display:flex;align-items:center;gap:10px;font-size:.64rem;color:var(--md-on-surface-variant)}
+.item .foot .grow{flex:1}
+.item .foot button{border:none;background:transparent;color:var(--md-on-surface-variant);font-family:inherit;font-size:.64rem;cursor:pointer;padding:0}
+.item .foot button.del{color:var(--md-error)}
+
+.empty,.state{text-align:center;padding:60px 20px;color:var(--md-on-surface-variant);font-size:.8rem}
+.empty i,.state i{display:block;font-size:1.8rem;opacity:.4;margin-bottom:10px}
+.spinner{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--md-outline-variant);border-top-color:var(--md-primary);animation:spin .8s linear infinite;margin:30px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:5000;padding:11px 20px;border-radius:999px;background:rgba(28,32,44,.94);color:#fff;font-size:.78rem;font-weight:600;opacity:0;pointer-events:none;transition:.2s;max-width:86%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<script>
+(function(){
+  function yes(v){return v===true||v===1||v==='1'||v==='true'}
+  function read(){
+    var wc=window.webcat; if(!wc||!wc.ext||!wc.ext.readFile) return;
+    wc.ext.readFile('root','/storage/emulated/0/云网盘ye/settings.json').then(function(r){
+      var o={};try{o=JSON.parse((r&&r.content)||'{}')}catch(e){return}
+      if(o.darkMode!==undefined) document.documentElement.classList.toggle('dark-mode', yes(o.darkMode));
+    }).catch(function(){});
+  }
+  if(window.webcat) read();
+  else{var n=0,t=setInterval(function(){if(window.webcat){clearInterval(t);read()}else if(++n>60){clearInterval(t)}},50)}
+})();
+</script>
+<script src="lang.js"></script>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="round-btn" onclick="history.length>1?history.back():location.href='shared.html'"><i class="fa-solid fa-chevron-left"></i></button>
+  <div class="tt">通知</div>
+  <button class="round-btn" onclick="load()"><i class="fa-solid fa-rotate"></i></button>
+</div>
+
+<div class="hero">
+  <div class="kicker">NOTIFICATIONS</div>
+  <h1 id="heroTitle">消息中心</h1>
+  <p id="heroSub">审核结果、回复、点赞和系统通知都在这里</p>
+</div>
+
+<div class="seg" id="seg">
+  <button class="on" data-f="all">全部</button>
+  <button data-f="unread">未读</button>
+  <button data-f="read">已读</button>
+</div>
+
+<div class="bar">
+  <button onclick="readAll()"><i class="fa-regular fa-circle-check"></i> 全部已读</button>
+  <button onclick="delAll()"><i class="fa-regular fa-trash-can"></i> 清空</button>
+</div>
+
+<div class="list" id="list"><div class="spinner"></div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var API = { appid:'2804', key:'1792579441', base:'https://yunju.99kpk.top/ltt/' };
+var $ = function(s){ return document.querySelector(s); };
+var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+var user = null;
+try { user = JSON.parse(localStorage.getItem('currentUser') || 'null'); } catch(e){ user = null; }
+if (!user || !user.user) { alert('请先登录'); location.href = 'login.html'; }
+var U = user.user;
+
+var filter = 'all';
+var TYPE = {
+  like_post:    { label: '赞了你的帖子', icon: 'fa-regular fa-thumbs-up' },
+  comment_post: { label: '评论了你的帖子', icon: 'fa-regular fa-comment' },
+  follow_post:  { label: '收藏了你的帖子', icon: 'fa-regular fa-star' },
+  reply:        { label: '回复了你', icon: 'fa-solid fa-reply' },
+  like_comment: { label: '赞了你的评论', icon: 'fa-regular fa-thumbs-up' },
+  post_audit:   { label: '审核结果', icon: 'fa-solid fa-shield-halved' },
+  audit:        { label: '审核结果', icon: 'fa-solid fa-shield-halved' },
+  coin:         { label: '金币变动', icon: 'fa-solid fa-coins' },
+  tip:          { label: '收到打赏', icon: 'fa-solid fa-gift' },
+  buy:          { label: '购买通知', icon: 'fa-solid fa-bag-shopping' },
+  admin_notice: { label: '系统通知', icon: 'fa-solid fa-bullhorn' },
+  admin:        { label: '系统通知', icon: 'fa-solid fa-bullhorn' },
+  system:       { label: '系统', icon: 'fa-solid fa-circle-info' },
+  friend:       { label: '好友', icon: 'fa-solid fa-user-group' },
+  message:      { label: '私信', icon: 'fa-regular fa-paper-plane' }
+};
+function typeMeta(t){
+  return TYPE[t] || { label: '通知', icon: 'fa-regular fa-bell' };
+}
+
+function esc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function api(file, params){
+  var f = new FormData();
+  f.append('appid', API.appid); f.append('key', API.key); f.append('user', U);
+  for (var k in (params||{})) if (params[k] !== undefined && params[k] !== null && params[k] !== '') f.append(k, params[k]);
+  return fetch(API.base + file, { method:'POST', body:f })
+    .then(function(r){ return r.text(); })
+    .then(function(t){ try { return JSON.parse(t); } catch(e){ return { code:0, msg:'接口返回异常' }; } })
+    .catch(function(){ return { code:0, msg:'网络异常' }; });
+}
+function toast(m){
+  var el = $('#toast'); el.textContent = m; el.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ el.classList.remove('show'); }, 1800);
+}
+function timeAgo(ts){
+  var t = Number(ts)||0; if(!t) return '';
+  var d = new Date(t*1000), diff = (Date.now()-d.getTime())/1000;
+  if (diff < 60) return '刚刚';
+  if (diff < 3600) return Math.floor(diff/60)+' 分钟前';
+  if (diff < 86400) return Math.floor(diff/3600)+' 小时前';
+  if (diff < 2592000) return Math.floor(diff/86400)+' 天前';
+  return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+}
+
+$$('#seg button').forEach(function(b){
+  b.onclick = function(){
+    $$('#seg button').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    filter = b.dataset.f;
+    load();
+  };
+});
+
+var unreadCount = 0;
+
+async function load(){
+  var list = $('#list');
+  list.innerHTML = '<div class="spinner"></div>';
+  var params = { page: 1, page_size: 50 };
+  if (filter === 'unread') params.is_read = 0;
+  if (filter === 'read') params.is_read = 1;
+
+  var r = await api('notify_list.php', params);
+  var arr = (r && r.code == 1 && r.data && r.data.list) ? r.data.list : [];
+  if (r && r.code != 1) {
+    list.innerHTML = '<div class="state"><i class="fa-solid fa-plug-circle-xmark"></i>' + esc(r.msg || '加载失败') + '</div>';
+    return;
+  }
+  if (!arr.length) {
+    list.innerHTML = '<div class="empty"><i class="fa-regular fa-bell-slash"></i>' +
+      (filter === 'unread' ? '没有未读通知' : (filter === 'read' ? '还没有已读通知' : '暂时没有通知')) + '</div>';
+    updateHero(0);
+    return;
+  }
+  var unread = arr.filter(function(x){ return Number(x.is_read) === 0; }).length;
+  updateHero(unread);
+
+  list.innerHTML = arr.map(function(n){
+    var t = typeMeta(n.type);
+    var isRead = Number(n.is_read) === 1;
+    return '<div class="item ' + (isRead ? '' : 'unread') + '" data-id="' + n.notify_id + '" data-read="' + (isRead ? 1 : 0) + '">' +
+      '<h3>' + (isRead ? '' : '<span class="dot"></span>') + '<i class="' + t.icon + '" style="color:var(--md-primary);font-size:.78rem"></i>' + esc(t.label) + '</h3>' +
+      '<p>' + esc(n.content || n.text || '') + '</p>' +
+      '<div class="foot"><span>' + timeAgo(n.create_time || n.time) + '</span><span class="grow"></span>' +
+        (isRead ? '' : '<button data-act="read">标为已读</button>') +
+        '<button class="del" data-act="del">删除</button>' +
+      '</div></div>';
+  }).join('');
+
+  $$('#list .item').forEach(function(el){
+    var id = Number(el.dataset.id);
+    el.addEventListener('click', function(e){
+      var btn = e.target.closest('button');
+      if (btn) {
+        e.stopPropagation();
+        if (btn.dataset.act === 'read') markRead(id);
+        else delOne(id);
+        return;
+      }
+      if (el.dataset.read === '0') markRead(id);
+      var link = el.dataset.link;
+      if (link) location.href = link;
+    });
+  });
+}
+
+function updateHero(unread){
+  $('#heroTitle').textContent = unread > 0 ? (unread + ' 条未读') : '消息中心';
+  $('#heroSub').textContent = unread > 0 ? '点开就能看清是谁找的你' : '都看完了，没有新消息';
+}
+
+async function markRead(id){
+  var r = await api('notify_read.php', { notify_id: id, action: 'read' });
+  if (r && r.code == 1) load();
+  else toast((r && r.msg) || '操作失败');
+}
+
+async function delOne(id){
+  var r = await api('notify_read.php', { notify_id: id, action: 'delete' });
+  if (r && r.code == 1) { toast('已删除'); load(); }
+  else toast((r && r.msg) || '删除失败');
+}
+
+async function readAll(){
+  var r = await api('notify_read.php', { notify_id: 0, action: 'read' });
+  if (r && r.code == 1) { toast('已全部标为已读'); load(); }
+  else toast((r && r.msg) || '操作失败');
+}
+
+async function delAll(){
+  if (!confirm('清空所有通知？这个操作不能撤销。')) return;
+  var r = await api('notify_read.php', { notify_id: 0, action: 'delete' });
+  if (r && r.code == 1) { toast('已清空'); load(); }
+  else toast((r && r.msg) || '操作失败');
+}
+
+load();
+</script>
+</body>
+</html>

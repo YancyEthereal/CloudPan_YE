@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>点击有惊喜 · CloudPan</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{--bg:#F6FBF4;--card:#fff;--ink:#1E2B23;--ink2:#5E7266;--line:#E4EEE4;--primary:#3FA96A;--primary-2:#E7F6EC;--primary-3:#2E8251;--shadow:0 10px 30px -12px rgba(26,70,45,.18)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:24px 18px 40px;display:flex;align-items:flex-start;justify-content:center}
+.wrap{width:100%;max-width:520px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:1.15rem;font-weight:800;text-align:center}
+p.sub{font-size:.8rem;color:var(--ink2);text-align:center;line-height:1.6}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+.card label.title{font-size:.8rem;font-weight:700;color:var(--ink2)}
+textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px 12px;font-size:.86rem;resize:vertical;min-height:70px;outline:none;font-family:inherit;line-height:1.5}
+.list{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;padding-right:4px}
+.row{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.8rem}
+.row input[type="checkbox"]{width:18px;height:18px;flex:none;accent-color:var(--primary)}
+.row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .lk{font-size:.7rem;color:var(--primary-3);text-decoration:none;flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{font-size:.8rem;color:var(--ink2);text-align:center;padding:16px 0}
+.btn{border:none;border-radius:12px;padding:12px;font-size:.9rem;font-weight:700;background:var(--primary);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn.ghost{background:var(--primary-2);color:var(--primary-3)}
+.back{position:fixed;left:16px;top:16px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;z-index:10}
+.tip{font-size:.76rem;color:var(--ink2);text-align:center;line-height:1.6}
+.tip b{color:var(--primary-3)}
+#toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:rgba(30,43,35,.92);color:#fff;font-size:.8rem;padding:10px 18px;border-radius:999px;z-index:99;display:none;max-width:86vw;text-align:center}
+</style>
+</head>
+<body>
+<button class="back" onclick="location.href='index.html'"><i class="fa-solid fa-arrow-left"></i></button>
+<div class="wrap">
+  <h1>点击有惊喜</h1>
+  <p class="sub">这里可以勾选你上传过的文件，提交后我会用我的账号把选中的页面提交到必应索引，让更多人搜到你的分享页。</p>
+
+  <div class="card">
+    <label class="title">选择要提交的文件（可多选）</label>
+    <div class="list" id="list"><div class="empty">加载中...</div></div>
+    <button class="btn ghost" id="refresh"><i class="fa-solid fa-rotate"></i> 刷新列表</button>
+  </div>
+
+  <div class="card">
+    <label class="title">补充说明（可选）</label>
+    <textarea id="content" placeholder="比如：希望优先提交这几个页面，或备注其他需求"></textarea>
+    <button class="btn" id="submit"><i class="fa-solid fa-paper-plane"></i> 提交反馈</button>
+    <div class="tip">提交的内容会带上你勾选的文件链接，方便我核对。提交后会以你的账号名义记录到后台。</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API = { appid:'2804', key:'1792579441', base:'https://yunju.99kpk.top/API/' };
+const CLOUD_PATH = '/storage/emulated/0/云网盘ye';
+const DATA_FILE = CLOUD_PATH + '/data.json';
+const $ = s => document.querySelector(s);
+
+function getCurrentUser(){
+  try { return JSON.parse(localStorage.getItem('currentUser')||'null'); }
+  catch(e){ return null; }
+}
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>{ el.style.display='none'; }, 2600);
+}
+function whenWebcatReady(cb){
+  if(window.webcat) return cb(window.webcat);
+  let n=0;
+  const t=setInterval(()=>{
+    if(window.webcat){ clearInterval(t); cb(window.webcat); }
+    else if(++n>120){ clearInterval(t); toast('未检测到 Webcat 环境'); }
+  },50);
+}
+function esc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function loadFiles(){
+  const list = $('#list');
+  list.innerHTML = '<div class="empty">加载中...</div>';
+  const u = getCurrentUser();
+  if(!u || !u.user){
+    list.innerHTML = '<div class="empty">请先登录后再提交</div>';
+    return;
+  }
+  whenWebcatReady(async webcat => {
+    try {
+      const r = await webcat.ext.readFile('root', DATA_FILE);
+      const arr = JSON.parse(r.content || '[]');
+      const mine = arr.filter(x => (x.author||'') === u.user || (x.author||'') === '我' || true);
+      if(!mine.length){ list.innerHTML = '<div class="empty">你还没有上传过文件</div>'; return; }
+      list.innerHTML = mine.map((x,i)=>{
+        const name = esc(x.name||'未命名');
+        const url = esc(x.url||'');
+        return '<label class="row"><input type="checkbox" data-url="'+url+'" data-name="'+name+'">' +
+          '<span class="nm">'+name+'</span>' +
+          '<a class="lk" href="'+url+'" target="_blank" onclick="event.stopPropagation()">'+url+'</a>' +
+          '</label>';
+      }).join('');
+    } catch(e){
+      list.innerHTML = '<div class="empty">读取失败：'+esc(e.message||e)+'</div>';
+    }
+  });
+}
+
+async function submitFeedback(){
+  const u = getCurrentUser();
+  if(!u || !u.user){ toast('请先登录'); return; }
+  const checks = [...document.querySelectorAll('#list input[type="checkbox"]:checked')];
+  if(!checks.length){ toast('请至少勾选一个文件'); return; }
+  const items = checks.map(c=>({ name:c.dataset.name, url:c.dataset.url }));
+  const extra = $('#content').value.trim();
+  const lines = items.map((it,i)=> (i+1) + '. ' + it.name + ' → ' + it.url);
+  const content = '【必应提交请求】\n' + lines.join('\n') + (extra ? ('\n\n补充说明：' + extra) : '');
+
+  const btn = $('#submit');
+  btn.disabled = true;
+  const old = btn.innerHTML;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 提交中...';
+
+  try {
+    const fd = new FormData();
+    fd.append('appid', API.appid);
+    fd.append('key', API.key);
+    fd.append('user', u.user);
+    fd.append('content', content);
+    const r = await fetch(API.base + 'fk_tj.php', { method:'POST', body: fd });
+    const d = await r.json();
+    if(String(d.code) === '1'){
+      toast('提交成功，我会尽快处理');
+      $('#content').value = '';
+      checks.forEach(c=>c.checked=false);
+    } else {
+      toast(d.msg || '提交失败');
+    }
+  } catch(e){
+    toast('网络错误：' + (e.message||e));
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = old;
+  }
+}
+
+$('#refresh').addEventListener('click', loadFiles);
+$('#submit').addEventListener('click', submitFeedback);
+loadFiles();
+</script>
+</body>
+</html>

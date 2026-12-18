@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no">
+<title>文件打开器</title>
+<style>
+:root{
+  --md-primary:#485E8E;
+  --md-on-primary:#FFFFFF;
+  --md-primary-container:#D8E2FF;
+  --md-on-primary-container:#001A41;
+  --md-surface:#F9F9FF;
+  --md-surface-container:#EDEEF7;
+  --md-surface-container-high:#E2E3EC;
+  --md-on-surface:#1A1B21;
+  --md-on-surface-variant:#44464F;
+  --md-outline:#757780;
+  --md-outline-variant:#C5C6D0;
+  --md-error:#B3261E;
+  --md-error-container:#F9DEDC;
+  --md-on-error-container:#410E0B;
+  --radius-xs:8px;
+  --radius-sm:12px;
+  --radius-md:16px;
+  --radius-lg:28px;
+  --radius-xl:36px;
+  --ease-standard:cubic-bezier(.2,0,0,1);
+  --ease-emphasized:cubic-bezier(.05,.7,.1,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{
+  height:100%;overflow:hidden;
+  font-family:"Roboto","Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--md-surface);color:var(--md-on-surface);
+  -webkit-user-select:none;user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+svg{display:block;}
+
+#bar{
+  height:56px;display:flex;align-items:center;gap:4px;
+  padding:0 8px;background:var(--md-surface);
+  box-shadow:0 1px 3px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04);
+  position:relative;z-index:100;flex-shrink:0;
+  animation:barIn .35s var(--ease-emphasized) both;
+}
+@keyframes barIn{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+.icon-btn{
+  width:40px;height:40px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--md-on-surface);
+  transition:background .2s var(--ease-standard),transform .15s var(--ease-standard);
+  flex-shrink:0;
+}
+.icon-btn:hover{background:var(--md-surface-container-high);}
+.icon-btn:active{background:var(--md-surface-container-high);transform:scale(.9);}
+.icon-btn svg{width:24px;height:24px;}
+#title{
+  flex:1;font-size:16px;font-weight:500;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  padding:0 8px;
+  animation:titleIn .4s var(--ease-emphasized) both;
+  animation-delay:.05s;
+}
+@keyframes titleIn{from{opacity:0;transform:translateX(-8px);}to{opacity:1;transform:translateX(0);}}
+
+#menuMask{
+  position:fixed;inset:0;z-index:300;
+  background:rgba(0,0,0,.35);
+  display:none;opacity:0;
+  transition:opacity .25s var(--ease-standard);
+}
+#menuMask.show{display:block;opacity:1;}
+#menu{
+  position:fixed;top:52px;right:8px;z-index:301;
+  background:var(--md-surface-container-high);
+  border-radius:var(--radius-md);
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
+  padding:6px;min-width:180px;display:none;
+  transform:scale(.85);transform-origin:top right;
+  opacity:0;
+  transition:transform .25s var(--ease-emphasized),opacity .2s var(--ease-standard);
+}
+#menu.show{display:block;transform:scale(1);opacity:1;}
+.menu-item{
+  display:flex;align-items:center;gap:12px;
+  width:100%;padding:10px 14px;
+  border-radius:var(--radius-sm);
+  font-size:14px;color:var(--md-on-surface);
+  text-align:left;
+  transition:background .18s var(--ease-standard),transform .12s;
+  opacity:0;transform:translateY(-4px);
+}
+#menu.show .menu-item{animation:menuItemIn .3s var(--ease-emphasized) forwards;}
+#menu.show .menu-item:nth-child(1){animation-delay:.04s;}
+#menu.show .menu-item:nth-child(2){animation-delay:.08s;}
+#menu.show .menu-item:nth-child(3){animation-delay:.12s;}
+@keyframes menuItemIn{to{opacity:1;transform:translateY(0);}}
+.menu-item:hover{background:var(--md-surface-container);}
+.menu-item:active{background:var(--md-primary-container);transform:scale(.97);}
+.menu-item svg{width:20px;height:20px;flex-shrink:0;color:var(--md-on-surface-variant);}
+
+#stage{
+  height:calc(100% - 57px);
+  overflow:auto;position:relative;
+  background:var(--md-surface);
+  -webkit-overflow-scrolling:touch;
+}
+#stage.center{display:flex;align-items:center;justify-content:center;}
+
+#stage pre{
+  margin:0;padding:20px;
+  white-space:pre-wrap;word-break:break-word;
+  font-size:14px;line-height:1.75;
+  width:100%;min-height:100%;
+  font-family:"Roboto Mono","SF Mono","Consolas","Monaco",monospace;
+  background:#fff;overflow:auto;
+  -webkit-user-select:text;user-select:text;
+  animation:contentIn .35s var(--ease-emphasized) both;
+}
+@keyframes contentIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+.img-wrap{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;position:relative;
+  animation:contentIn .35s var(--ease-emphasized) both;
+}
+.img-wrap img{
+  max-width:100%;max-height:100%;
+  object-fit:contain;display:block;
+  transform-origin:center center;
+  will-change:transform;
+  -webkit-user-drag:none;
+  cursor:grab;
+  opacity:0;
+  animation:imgIn .4s var(--ease-emphasized) forwards;
+}
+@keyframes imgIn{from{opacity:0;transform:scale(.96);}to{opacity:1;transform:scale(1);}}
+
+#imgTools{
+  position:fixed;bottom:20px;left:50%;
+  transform:translateX(-50%) translateY(80px);
+  display:flex;gap:4px;
+  background:var(--md-surface-container-high);
+  border-radius:var(--radius-xl);
+  padding:4px;
+  box-shadow:0 4px 16px rgba(0,0,0,.15);
+  z-index:90;
+  opacity:0;pointer-events:none;
+  transition:transform .3s var(--ease-emphasized),opacity .25s var(--ease-standard);
+}
+#imgTools.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0);}
+#imgTools button{
+  width:38px;height:38px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--md-on-surface);
+  transition:background .15s,transform .12s;
+}
+#imgTools button:hover{background:var(--md-surface-container);}
+#imgTools button:active{background:var(--md-primary-container);transform:scale(.88);}
+#imgTools svg{width:20px;height:20px;}
+
+#stage audio{width:90%;max-width:600px;}
+#stage video{max-width:100%;max-height:100%;}
+
+.state{
+  text-align:center;padding:48px 24px;
+  color:var(--md-on-surface-variant);
+  line-height:1.8;font-size:14px;
+  animation:contentIn .35s var(--ease-emphasized) both;
+}
+.state .s-icon{width:56px;height:56px;margin:0 auto 16px;color:var(--md-outline);animation:iconFloat 3s ease-in-out infinite;}
+@keyframes iconFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+.state .s-icon svg{width:100%;height:100%;}
+
+.act-btn{
+  padding:12px 28px;
+  border-radius:var(--radius-lg);
+  font-size:14px;font-weight:500;
+  transition:transform .15s var(--ease-standard),box-shadow .2s;
+}
+.act-btn:active{transform:scale(.95);}
+.act-open{
+  background:var(--md-primary);
+  color:var(--md-on-primary);
+  box-shadow:0 2px 6px rgba(72,94,142,.3);
+}
+.act-download,.act-copy{
+  background:var(--md-primary-container);
+  color:var(--md-on-primary-container);
+}
+
+#toast{
+  position:fixed;bottom:100px;left:50%;
+  transform:translateX(-50%) translateY(20px) scale(.9);
+  background:#2B2F3A;color:#F5F6FA;
+  padding:10px 20px;border-radius:var(--radius-xs);
+  font-size:14px;opacity:0;
+  transition:opacity .28s var(--ease-standard),transform .28s var(--ease-emphasized);
+  pointer-events:none;z-index:400;
+  max-width:80%;text-align:center;
+  box-shadow:0 4px 16px rgba(0,0,0,.2);
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0) scale(1);}
+</style>
+<script defer src="/bt-stats.js?site=8a70f6bb-a22a-4b27-aa43-d9ff4744cab5&version1"></script><script defer src="/bt-replay.js?site=8a70f6bb-a22a-4b27-aa43-d9ff4744cab5"></script></head>
+<body>
+
+<div id="bar">
+  <button class="icon-btn" id="btnBack" aria-label="返回上一页">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+    </svg>
+  </button>
+  <span id="title">打开器</span>
+  <button class="icon-btn" id="btnMenu" aria-label="更多">
+    <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+  </button>
+</div>
+
+<div id="stage" class="center"></div>
+
+<div id="imgTools">
+  <button id="btnZoomOut" aria-label="缩小">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+  </button>
+  <button id="btnReset" aria-label="重置">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 10 9 10"/></svg>
+  </button>
+  <button id="btnZoomIn" aria-label="放大">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+  </button>
+</div>
+
+<div id="menuMask"></div>
+
+<div id="menu">
+  <button class="menu-item" id="miRefresh">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 10 9 10"/></svg>
+    刷新
+  </button>
+  <button class="menu-item" id="miBrowser">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    浏览器打开
+  </button>
+  <button class="menu-item" id="miAction">
+    <span id="miActionIcon"></span>
+    <span id="miActionText">复制链接</span>
+  </button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var params = new URLSearchParams(location.search);
+  var rawUrl = params.get('api') || params.get('url') || params.get('file') || '';
+  var fileUrl = rawUrl ? decodeURIComponent(rawUrl) : '';
+
+  var ua = navigator.userAgent;
+  var isMobile = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(ua);
+  var isDesktop = !isMobile;
+
+  var titleEl  = document.getElementById('title');
+  var stage    = document.getElementById('stage');
+  var imgTools = document.getElementById('imgTools');
+  var btnBack  = document.getElementById('btnBack');
+  var btnMenu  = document.getElementById('btnMenu');
+  var menu     = document.getElementById('menu');
+  var menuMask = document.getElementById('menuMask');
+  var toastEl  = document.getElementById('toast');
+
+  var TEXT_EXT = ['txt','md','markdown','json','log','csv','xml','yml','yaml',
+                  'js','mjs','cjs','ts','tsx','jsx','css','scss','sass','less',
+                  'py','java','c','h','cpp','hpp','cc','cxx','go','rs','rb','php',
+                  'sh','bash','zsh','bat','cmd','ps1','ini','conf','cfg','toml',
+                  'sql','vue','svelte','graphql','gql','env','gitignore','dockerfile',
+                  'makefile','r','lua','pl','swift','kt','kts','dart','gradle','properties'];
+  var HTML_EXT = ['html','htm','xhtml','shtml'];
+  var IMAGE_EXT = ['jpg','jpeg','png','gif','webp','bmp','svg','ico','avif','heic','heif','tif','tiff','jfif','pjpeg'];
+  var MEDIA_EXT = ['mp4','webm','ogg','ogv','mp3','wav','m4a','aac','flac','opus','wma','mov','avi','mkv','m4v','3gp','amr','ape','mid','midi','ts','flv','wmv','m4b','m4p','oga','weba','ra','ram','m3u8','mpd'];
+
+  var ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  var ICON_DOWNLOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+
+  function getExt(url){
+    var clean = url.split('#')[0].split('?')[0];
+    var name = clean.split('/').pop() || '';
+    var idx = name.lastIndexOf('.');
+    return idx > -1 ? name.slice(idx + 1).toLowerCase() : '';
+  }
+  function getFileName(url){
+    var clean = url.split('#')[0].split('?')[0];
+    var name = clean.split('/').pop() || url;
+    try{ name = decodeURIComponent(name); }catch(e){}
+    return name;
+  }
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function(){ toastEl.classList.remove('show'); }, 2000);
+  }
+  function clearStage(){
+    stage.innerHTML = '';
+    stage.classList.remove('center');
+    imgTools.classList.remove('show');
+  }
+
+  var fileName = getFileName(fileUrl);
+  titleEl.textContent = fileName || '打开器';
+
+  function openMenu(){ menuMask.classList.add('show'); menu.classList.add('show'); }
+  function closeMenu(){ menuMask.classList.remove('show'); menu.classList.remove('show'); }
+  btnMenu.onclick = function(e){
+    e.stopPropagation();
+    if(menu.classList.contains('show')) closeMenu(); else openMenu();
+  };
+  menuMask.onclick = closeMenu;
+
+  (function initActionItem(){
+    var iconSpan = document.getElementById('miActionIcon');
+    var textSpan = document.getElementById('miActionText');
+    if(isDesktop){ iconSpan.innerHTML = ICON_COPY; textSpan.textContent = '复制链接'; }
+    else{ iconSpan.innerHTML = ICON_DOWNLOAD; textSpan.textContent = '下载'; }
+  })();
+
+  document.getElementById('miRefresh').onclick = function(){ closeMenu(); dispatch(); showToast('已刷新'); };
+document.getElementById('miBrowser').onclick = function(){
+  closeMenu();
+
+  // 1. 从地址栏 ?api= 取链接
+  var qs = new URLSearchParams(location.search);
+  var raw = qs.get('api') || qs.get('url') || qs.get('file') || '';
+  var link = '';
+  try { link = decodeURIComponent(raw); } catch(e){ link = raw; }
+
+  // 2. 没有链接就不动
+  if(!link){ showToast('没有可打开的链接'); return; }
+
+  // 3. 直接调原生跳外部浏览器
+  if(typeof VDS !== 'undefined' && VDS && typeof VDS.openInBrowser === 'function'){
+    VDS.openInBrowser(link);
+  }else{
+    showToast('无法调外部浏览器');
+  }
+};
+  document.getElementById('miAction').onclick = function(){
+    closeMenu();
+    if(!fileUrl) return;
+    if(isDesktop){
+      var done = function(){ showToast('链接已复制'); };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(fileUrl).then(done).catch(function(){ fallbackCopy(fileUrl); done(); });
+      }else{ fallbackCopy(fileUrl); done(); }
+    }else{
+      var a = document.createElement('a');
+      a.href = fileUrl; a.download = fileName || 'file';
+      a.rel = 'noopener'; document.body.appendChild(a);
+      a.click(); document.body.removeChild(a);
+      showToast('开始下载');
+    }
+  };
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  // ============ 返回：强制跳回上一页 ============
+  btnBack.onclick = function(){
+    if(history.length > 1){
+      history.go(-1);
+    }else{
+      try{ window.close(); }catch(e){}
+      setTimeout(function(){
+        document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;color:#44464F;font-size:14px;font-family:sans-serif;">已退出</div>';
+      }, 150);
+    }
+  };
+
+  // ============ 错误页 ============
+  function showActionPanel(url, title){
+    clearStage();
+    stage.classList.add('center');
+
+    var secondLabel = isDesktop ? '复制链接' : '下载';
+    var secondClass = isDesktop ? 'act-copy' : 'act-download';
+
+    var panel = document.createElement('div');
+    panel.className = 'state';
+    panel.innerHTML =
+      '<div class="s-icon">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>' +
+          '<polyline points="14 2 14 8 20 8"/>' +
+        '</svg>' +
+      '</div>' +
+      (title || '无法预览此文件') +
+      '<div style="display:flex;gap:12px;justify-content:center;margin-top:20px;flex-wrap:wrap;">' +
+        '<button class="act-btn act-open">打开</button>' +
+        '<button class="act-btn ' + secondClass + '">' + secondLabel + '</button>' +
+      '</div>';
+    stage.appendChild(panel);
+
+    panel.querySelector('.act-open').onclick = function(){
+      window.open(url, '_blank');
+    };
+
+    panel.querySelector('.' + secondClass).onclick = function(){
+      if(isDesktop){
+        var done = function(){ showToast('链接已复制'); };
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(url).then(done).catch(function(){
+            fallbackCopy(url); done();
+          });
+        }else{
+          fallbackCopy(url); done();
+        }
+      }else{
+        var a = document.createElement('a');
+        a.href = url; a.download = fileName || 'file';
+        a.rel = 'noopener'; document.body.appendChild(a);
+        a.click(); document.body.removeChild(a);
+        showToast('开始下载');
+      }
+    };
+  }
+
+  // ============ 文本（无视跨域，直接强行渲染） ============
+  function openText(url){
+    clearStage();
+    
+    var iframe = document.createElement('iframe');
+    iframe.src = url;
+    iframe.style.cssText = 'display:block;width:100%;height:100%;border:none;background:#fff;';
+    
+    iframe.onerror = function(){
+      showActionPanel(url, '文本加载失败');
+    };
+
+    stage.appendChild(iframe);
+  }
+
+  // ============ HTML ============
+  function openHtml(url){
+    clearStage();
+    var iframe = document.createElement('iframe');
+    iframe.src = url;
+    iframe.style.cssText = 'display:block;width:100%;height:100%;border:none;background:#fff;';
+    iframe.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups');
+    stage.appendChild(iframe);
+  }
+
+  // ============ 图片 ============
+  function openImage(url){
+    clearStage();
+    var wrap = document.createElement('div');
+    wrap.className = 'img-wrap';
+    var img = document.createElement('img');
+    img.alt = fileName;
+    img.src = url;
+    wrap.appendChild(img);
+    stage.appendChild(wrap);
+
+    var scale = 1, minScale = 0.05, maxScale = 6;
+    var offsetX = 0, offsetY = 0;
+    var dragging = false, startX = 0, startY = 0, startOffsetX = 0, startOffsetY = 0;
+    var pinchStartDist = 0, pinchStartScale = 1;
+    var pinchCenter = {x:0, y:0};
+    var pinchStartX = 0, pinchStartY = 0;
+    var ready = false;
+
+    function apply(){
+      if(!ready) return;
+      img.style.transform = 'translate(' + offsetX + 'px,' + offsetY + 'px) scale(' + scale + ')';
+      img.style.animation = 'none';
+      img.style.opacity = '1';
+    }
+
+    img.onload = function(){
+      ready = true;
+      img.style.opacity = '1';
+      img.style.transform = 'none';
+
+      var rect = wrap.getBoundingClientRect();
+      var fitW = Math.min(rect.width, img.naturalWidth);
+      var fitH = Math.min(rect.height, img.naturalHeight);
+      if(fitW <= 0) fitW = rect.width || 1;
+      if(fitH <= 0) fitH = rect.height || 1;
+      var limitW = img.naturalWidth / fitW;
+      var limitH = img.naturalHeight / fitH;
+      maxScale = Math.max(limitW, limitH);
+      if(maxScale < 1) maxScale = 1;
+
+      imgTools.classList.add('show');
+      bindImageEvents();
+    };
+
+    img.onerror = function(){ showActionPanel(url, '图片加载失败'); };
+
+    function bindImageEvents(){
+      document.getElementById('btnZoomIn').onclick = function(){
+        scale = Math.min(maxScale, scale * 1.25);
+        apply();
+      };
+      document.getElementById('btnZoomOut').onclick = function(){
+        scale = Math.max(minScale, scale / 1.25);
+        apply();
+      };
+      document.getElementById('btnReset').onclick = function(){
+        scale = 1; offsetX = 0; offsetY = 0; apply();
+      };
+
+      wrap.addEventListener('wheel', function(e){
+        e.preventDefault();
+        var rect = wrap.getBoundingClientRect();
+        var cx = e.clientX - rect.left - rect.width / 2;
+        var cy = e.clientY - rect.top - rect.height / 2;
+        var factor = e.deltaY < 0 ? 1.15 : 1/1.15;
+        var newScale = Math.min(maxScale, Math.max(minScale, scale * factor));
+        var ratio = newScale / scale;
+        offsetX = cx - (cx - offsetX) * ratio;
+        offsetY = cy - (cy - offsetY) * ratio;
+        scale = newScale;
+        apply();
+      }, {passive:false});
+
+      img.addEventListener('mousedown', function(e){
+        dragging = true;
+        startX = e.clientX; startY = e.clientY;
+        startOffsetX = offsetX; startOffsetY = offsetY;
+        img.style.cursor = 'grabbing';
+        e.preventDefault();
+      });
+      window.addEventListener('mousemove', function(e){
+        if(!dragging) return;
+        offsetX = startOffsetX + (e.clientX - startX);
+        offsetY = startOffsetY + (e.clientY - startY);
+        apply();
+      });
+      window.addEventListener('mouseup', function(){
+        dragging = false; img.style.cursor = 'grab';
+      });
+
+      var lastTapTime = 0;
+      var multiTouch = false;
+
+      img.addEventListener('touchstart', function(e){
+        if(e.touches.length >= 2){
+          multiTouch = true;
+          lastTapTime = 0;
+          dragging = false;
+          var t1 = e.touches[0], t2 = e.touches[1];
+          var dx = t1.clientX - t2.clientX;
+          var dy = t1.clientY - t2.clientY;
+          pinchStartDist = Math.sqrt(dx*dx + dy*dy);
+          pinchStartScale = scale;
+          var rect = wrap.getBoundingClientRect();
+          pinchCenter.x = (t1.clientX + t2.clientX) / 2 - rect.left - rect.width / 2;
+          pinchCenter.y = (t1.clientY + t2.clientY) / 2 - rect.top - rect.height / 2;
+          pinchStartX = offsetX; pinchStartY = offsetY;
+          e.preventDefault();
+          return;
+        }
+
+        if(multiTouch) return;
+
+        var now = Date.now();
+        if(now - lastTapTime < 300){
+          if(scale > 1){ scale = 1; offsetX = 0; offsetY = 0; }
+          else { scale = Math.min(maxScale, 2); }
+          apply();
+          lastTapTime = 0;
+          e.preventDefault();
+          return;
+        }
+        lastTapTime = now;
+
+        dragging = true;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        startOffsetX = offsetX; startOffsetY = offsetY;
+        e.preventDefault();
+      }, {passive:false});
+
+      img.addEventListener('touchmove', function(e){
+        if(e.touches.length === 1 && dragging && !multiTouch){
+          offsetX = startOffsetX + (e.touches[0].clientX - startX);
+          offsetY = startOffsetY + (e.touches[0].clientY - startY);
+          apply();
+        } else if(e.touches.length === 2){
+          multiTouch = true;
+          var t1 = e.touches[0], t2 = e.touches[1];
+          var dx = t1.clientX - t2.clientX;
+          var dy = t1.clientY - t2.clientY;
+          var dist = Math.sqrt(dx*dx + dy*dy);
+          if(pinchStartDist > 0){
+            var newScale = Math.min(maxScale, Math.max(minScale, pinchStartScale * (dist / pinchStartDist)));
+            var ratio = newScale / pinchStartScale;
+            offsetX = pinchCenter.x - (pinchCenter.x - pinchStartX) * ratio;
+            offsetY = pinchCenter.y - (pinchCenter.y - pinchStartY) * ratio;
+            scale = newScale;
+            apply();
+          }
+        }
+        e.preventDefault();
+      }, {passive:false});
+
+      img.addEventListener('touchend', function(e){
+        if(e.touches.length === 0){
+          dragging = false;
+          pinchStartDist = 0;
+          multiTouch = false;
+        } else if(e.touches.length === 1){
+          multiTouch = true;
+          dragging = false;
+          pinchStartDist = 0;
+        }
+      });
+    }
+  }
+
+  // ============ 媒体 ============
+  function openMedia(url, ext){
+    clearStage();
+    stage.classList.add('center');
+    var isAudio = /^(mp3|wav|m4a|ogg|aac|flac|opus|wma|amr|ape|mid|midi|m4b|m4p|oga|weba|ra|ram)$/i.test(ext);
+    var tag = isAudio ? 'audio' : 'video';
+    var el = document.createElement(tag);
+    el.src = url;
+    el.controls = true;
+    el.preload = 'metadata';
+    el.style.maxWidth = '100%';
+    el.style.maxHeight = '100%';
+    if(tag === 'audio') el.style.width = '90%';
+    stage.appendChild(el);
+  }
+
+  // ============ iframe 尝试 ============
+  function openTry(url, tip){
+    clearStage();
+    var iframe = document.createElement('iframe');
+    iframe.src = url;
+    iframe.style.cssText = 'display:block;width:100%;height:100%;border:none;background:#fff;';
+    var loaded = false;
+    iframe.onload = function(){ loaded = true; };
+    iframe.onerror = function(){ showActionPanel(url, tip || '无法预览此文件'); };
+    stage.appendChild(iframe);
+    setTimeout(function(){
+      if(!loaded) showActionPanel(url, tip || '无法预览此文件');
+    }, 3000);
+  }
+
+  // ============ 分发 ============
+  function dispatch(){
+    if(!fileUrl){
+      clearStage();
+      stage.classList.add('center');
+      stage.innerHTML = '<div style="color:var(--md-on-surface-variant);font-size:14px;">缺少 api 参数</div>';
+      titleEl.textContent = '打开器';
+      return;
+    }
+    
+    var ext = getExt(fileUrl);
+
+    if(IMAGE_EXT.indexOf(ext) > -1){ openImage(fileUrl); return; }
+    if(MEDIA_EXT.indexOf(ext) > -1){ openMedia(fileUrl, ext); return; }
+    if(HTML_EXT.indexOf(ext) > -1){ openHtml(fileUrl); return; }
+    
+    // 🚨 只改了这里：只要后缀是 txt，或者 URL 里包含 txt，强行当文本处理
+    if(TEXT_EXT.indexOf(ext) > -1 || fileUrl.indexOf('.txt') > -1){ 
+      openText(fileUrl); 
+      return; 
+    }
+    
+    openTry(fileUrl, '此类型无法内嵌预览');
+  }
+
+  dispatch();
+
+  window.FileTypeViewer = {
+    close: function(){ btnBack.onclick(); },
+    openInBrowser: function(){ if(fileUrl) window.open(fileUrl, '_blank'); },
+    refresh: function(){ dispatch(); },
+    get url(){ return fileUrl; },
+    get ext(){ return getExt(fileUrl); },
+    isMobile: isMobile
+  };
+})();
+</script>
+</body>
+</html>

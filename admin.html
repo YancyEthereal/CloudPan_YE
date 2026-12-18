@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="zh-CN"> 
+    <head> 
+        <meta charset="utf-8"> 
+        <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover"> 
+        <meta name="theme-color" content="#F7F8FC"> 
+        <title>管理后台 · CloudNestYE</title> 
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"> 
+        <style>
+:root{
+--md-primary:#485E8E;--md-primary-2:#5A72A6;--md-primary-deep:#33456B;--md-on-primary:#FFFFFF;
+--md-primary-container:#E3E9F7;--md-on-primary-container:#1B2A4A;
+--md-surface:#F5F6FB;--md-surface-container:#FFFFFF;--md-surface-container-high:#EDEFF6;
+--md-on-surface:#171923;--md-on-surface-variant:#5A6072;--md-outline:#B9BECD;--md-outline-variant:#E6E8F0;
+--md-error:#B3261E;--md-error-container:#F9DEDC;--md-ok:#1D7A4C;--md-ok-container:#DCF3E5;
+--md-warn:#8A5A00;--md-warn-container:#FBEECB;
+--radius-xs:10px;--radius-sm:14px;--radius-md:18px;--radius-lg:24px;
+--shadow-1:0 1px 2px rgba(20,30,60,.04),0 6px 20px -8px rgba(20,30,60,.14);
+}
+html.dark-mode{
+--md-primary:#8FA5DA;--md-primary-2:#A3B5E0;--md-primary-deep:#6E86C2;--md-on-primary:#0B1224;
+--md-primary-container:#27314C;--md-on-primary-container:#D7E0F6;
+--md-surface:#0F1117;--md-surface-container:#191C24;--md-surface-container-high:#232732;
+--md-on-surface:#E8EAF2;--md-on-surface-variant:#9AA1B4;--md-outline:#3A3F4E;--md-outline-variant:#2A2E3A;
+--md-error:#F2B8B5;--md-error-container:#43201F;--md-ok:#6EE7A0;--md-ok-container:#12301F;
+--md-warn:#F3C969;--md-warn-container:#33280E;
+--shadow-1:0 1px 2px rgba(0,0,0,.3),0 6px 20px -8px rgba(0,0,0,.5);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:"Roboto","Noto Sans SC",system-ui,-apple-system,sans-serif;background:var(--md-surface);color:var(--md-on-surface);min-height:100vh;padding-top:env(safe-area-inset-top);padding-bottom:calc(24px + env(safe-area-inset-bottom));transition:background .3s,color .3s}
+
+.topbar{display:flex;align-items:center;gap:10px;padding:10px 16px 6px;position:sticky;top:0;z-index:30;background:var(--md-surface)}
+.round-btn{width:40px;height:40px;flex:none;border-radius:14px;border:1px solid var(--md-outline-variant);background:var(--md-surface-container);color:var(--md-on-surface);display:grid;place-items:center;font-size:.92rem;cursor:pointer}
+.round-btn:active{transform:scale(.93)}
+.topbar .tt{flex:1;text-align:center;font-size:1rem;font-weight:700}
+.who{font-size:.62rem;color:var(--md-on-surface-variant);text-align:center;padding:0 16px 8px}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 12px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;padding:8px 10px;border-radius:999px;border:1px solid var(--md-outline-variant);background:var(--md-surface-container);color:var(--md-on-surface-variant);font-family:inherit;font-size:.72rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--md-primary);border-color:var(--md-primary);color:var(--md-on-primary)}
+.tabs button .dot{display:inline-block;min-width:15px;height:15px;line-height:15px;border-radius:8px;background:#C62828;color:#fff;font-size:.6rem;font-weight:700;text-align:center;padding:0 4px;margin-left:4px;vertical-align:1px}
+
+.wrap{padding:0 16px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--md-surface-container);border-radius:var(--radius-md);padding:16px;box-shadow:var(--shadow-1);display:flex;flex-direction:column;gap:12px}
+.card h3{font-size:.88rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.card h3 i{color:var(--md-primary)}
+.card h3 .sub{font-size:.66rem;font-weight:500;color:var(--md-on-surface-variant);margin-left:auto}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--md-surface-container-high);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.stat b{font-size:1.15rem;font-weight:800}
+.stat span{font-size:.66rem;color:var(--md-on-surface-variant)}
+
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--md-outline-variant)}
+.row:first-of-type{border-top:none}
+.row .grow{flex:1;min-width:0}
+.row .t1{font-size:.82rem;font-weight:600;line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.row .t2{font-size:.68rem;color:var(--md-on-surface-variant);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+.row .t2 span{display:inline-flex;align-items:center;gap:3px}
+
+.btn{border:none;border-radius:999px;padding:8px 14px;font-family:inherit;font-size:.74rem;font-weight:700;cursor:pointer;background:var(--md-primary);color:var(--md-on-primary);white-space:nowrap;flex:none}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:var(--md-surface-container-high);color:var(--md-on-surface)}
+.btn.danger{background:var(--md-error-container);color:var(--md-error)}
+.btn.ok{background:var(--md-ok-container);color:var(--md-ok)}
+.btn.sm{padding:6px 11px;font-size:.7rem}
+.btn:disabled{opacity:.5}
+
+.pill{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:.6rem;font-weight:700}
+.pill.ok{background:var(--md-ok-container);color:var(--md-ok)}
+.pill.wait{background:var(--md-warn-container);color:var(--md-warn)}
+.pill.rej{background:var(--md-error-container);color:var(--md-error)}
+.pill.mute{background:var(--md-surface-container-high);color:var(--md-on-surface-variant)}
+
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:.72rem;color:var(--md-on-surface-variant);font-weight:600}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--md-outline-variant);border-radius:10px;background:var(--md-surface);color:var(--md-on-surface);font-family:inherit;font-size:.8rem;outline:none}
+.field textarea{min-height:76px;resize:vertical;line-height:1.6}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--md-primary)}
+.hint{font-size:.66rem;color:var(--md-on-surface-variant);line-height:1.55}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.sw{position:relative;display:inline-block;width:42px;height:24px;flex:none}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;border-radius:999px;background:#C3C6D4;box-shadow:inset 0 0 0 1.5px #8B8FA0;transition:.22s;cursor:pointer}
+.sw span::before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.22s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw input:checked+span{background:var(--md-primary);box-shadow:inset 0 0 0 1.5px var(--md-primary)}
+.sw input:checked+span::before{transform:translateX(18px)}
+
+.empty{text-align:center;padding:34px 10px;color:var(--md-on-surface-variant);font-size:.78rem}
+.empty i{display:block;font-size:1.6rem;opacity:.4;margin-bottom:8px}
+.spinner{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--md-outline-variant);border-top-color:var(--md-primary);animation:spin .8s linear infinite;margin:24px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.sheet-mask{position:fixed;inset:0;z-index:3000;background:rgba(8,12,24,.5);display:none;align-items:flex-end;justify-content:center}
+.sheet-mask.show{display:flex}
+.sheet{width:100%;max-width:520px;max-height:88vh;overflow-y:auto;background:var(--md-surface-container);border-radius:22px 22px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;animation:up .24s cubic-bezier(.22,1,.36,1)}
+@keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet h4{font-size:.86rem;font-weight:700}
+.sheet .s-cancel{justify-content:center;background:var(--md-surface-container-high);color:var(--md-on-surface)}
+
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:5000;padding:11px 20px;border-radius:999px;background:rgba(28,32,44,.94);color:#fff;font-size:.78rem;font-weight:600;opacity:0;pointer-events:none;transition:.2s;max-width:86%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.tipbox{padding:11px 13px;border-radius:12px;background:var(--md-warn-container);color:var(--md-warn);font-size:.72rem;line-height:1.6}
+#gate{position:fixed;inset:0;z-index:9999;background:var(--md-surface);display:grid;place-items:center}
+#gate .spinner{margin:0}
+</style> 
+        <script>
+(function(){
+  function yes(v){return v===true||v===1||v==='1'||v==='true'}
+  function read(){
+    var wc=window.webcat;
+    if(!wc||!wc.ext||!wc.ext.readFile) return;
+    wc.ext.readFile('root','/storage/emulated/0/云网盘ye/settings.json').then(function(r){
+      var o={};try{o=JSON.parse((r&&r.content)||'{}')}catch(e){return}
+      if(o.darkMode!==undefined) document.documentElement.classList.toggle('dark-mode', yes(o.darkMode));
+    }).catch(function(){});
+  }
+  if(window.webcat) read();
+  else{var n=0,t=setInterval(function(){if(window.webcat){clearInterval(t);read()}else if(++n>60){clearInterval(t)}},50)}
+})();
+</script> 
+    </head> 
+    <body> 
+        <div id="gate">
+            <div class="spinner"></div>
+        </div> 
+        <div class="topbar"> <button class="round-btn" onclick="location.href='index.html'"><i class="fa-solid fa-chevron-left"></i></button> 
+            <div class="tt">
+                管理后台
+            </div> <button class="round-btn" onclick="location.href='shared.html'"><i class="fa-solid fa-globe"></i></button> 
+        </div> 
+        <div class="who" id="who">
+            正在确认身份…
+        </div> 
+        <div class="tabs" id="tabs"> <button class="on" data-tab="home">概览</button> <button data-tab="admins" id="tabAdmins" hidden>管理员</button> <button data-tab="audit">审核</button> <button data-tab="report">举报</button> <button data-tab="user">用户</button> <button data-tab="plate">板块</button> <button data-tab="content">内容</button> <button data-tab="system">系统</button> 
+        </div> 
+        <div class="wrap" id="view">
+            <div class="spinner"></div>
+        </div> 
+        <div class="sheet-mask" id="sheetMask" onclick="if(event.target===this)closeSheet()"> 
+            <div class="sheet" id="sheetBody"></div> 
+        </div> 
+        <div class="toast" id="toast"></div> 
+        <script>
+var API = { appid:'2804', key:'1792579441', base:'https://yunju.99kpk.top/ltt/' };
+var $ = function(s){ return document.querySelector(s); };
+var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+var user = null;
+try { user = JSON.parse(localStorage.getItem('currentUser') || 'null'); } catch(e){ user = null; }
+var U = (user && user.user) || '';
+if (!U) { location.href = 'login.html'; }
+var UNAME = (user && user.name) || U;
+/* 身份规则和主页一致：作者账号 3869810267 / 2018610369，或者昵称里带 admin，都算作者级 */
+var OWNER_IDS = ['3869810267', '2018610369'];
+var ADMIN_NAME_KEYWORD = /admin/i;
+var IS_ADMIN = false;
+var IS_OWNER = false;
+
+function isOwnerAccount(u){
+  if (!u) return false;
+  var acc = String(u.user || '');
+  var qq  = String(u.QQ || u.qq || '');
+  return OWNER_IDS.indexOf(acc) >= 0 || (!!qq && OWNER_IDS.indexOf(qq) >= 0);
+}
+function isAdminNickname(u){
+  return !!(u && ADMIN_NAME_KEYWORD.test(String(u.name || '').trim()));
+}
+
+var currentTab = 'home';
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function api(file, params){
+  var f = new FormData();
+  f.append('appid', API.appid); f.append('key', API.key);
+  if (U) f.append('user', U);
+  for (var k in (params||{})) {
+    if (params[k] !== undefined && params[k] !== null && params[k] !== '') f.append(k, params[k]);
+  }
+  return fetch(API.base + file, { method:'POST', body:f })
+    .then(function(r){ return r.text(); })
+    .then(function(t){ try { return JSON.parse(t); } catch(e){ return { code:0, msg:'接口返回异常' }; } })
+    .catch(function(){ return { code:0, msg:'网络异常' }; });
+}
+function toast(m){
+  var el = $('#toast'); el.textContent = m; el.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ el.classList.remove('show'); }, 2000);
+}
+function openSheet(html){ $('#sheetBody').innerHTML = html; $('#sheetMask').classList.add('show'); }
+function closeSheet(){ $('#sheetMask').classList.remove('show'); }
+function num(n){ return Number(n) || 0; }
+function ts(t){
+  t = Number(t) || 0;
+  if (!t) return '';
+  var d = new Date(t * 1000);
+  return (d.getMonth()+1) + '-' + d.getDate() + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+
+$$('#tabs button').forEach(function(b){
+  b.onclick = function(){
+    $$('#tabs button').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    currentTab = b.dataset.tab;
+    render();
+  };
+});
+
+function render(){
+  if (!IS_ADMIN) {
+    $('#view').innerHTML = '<div class="card"><h3><i class="fa-solid fa-lock"></i>没有管理权限</h3>' +
+      '<div class="hint">这个页面只对管理员和版主开放。如果你确认自己是管理员，请用管理员账号登录后再进来。</div>' +
+      '<div class="actions"><button class="btn" onclick="location.href=\'shared.html\'">回到共享空间</button></div></div>';
+    return;
+  }
+  var map = { home: renderHome, audit: renderAudit, report: renderReport, user: renderUser, plate: renderPlate, content: renderContent, admins: renderAdmins, system: renderSystem };
+  (map[currentTab] || renderHome)();
+}
+
+/* ================= 概览 ================= */
+async function renderHome(){
+  var v = $('#view');
+  v.innerHTML = '<div class="spinner"></div>';
+  var s = await api('post_stats.php');
+  var a = await api('audit_check.php');
+  var r = await api('report_list.php', { status: 0, page: 1, page_size: 1 });
+  var d = (s && s.code == 1 && s.data) ? s.data : {};
+  var st = d.stats || {};
+  var plates = Array.isArray(d.plates) ? d.plates : [];
+  var auditOn = (a && a.code == 1 && a.data) ? Number(a.data.audit_switch) : 0;
+  var pending = (r && r.code == 1 && r.data) ? num(r.data.total) : num(st.report_pending);
+  var pendPost = num(st.post_pending);
+
+  v.innerHTML =
+    '<div class="card"><h3><i class="fa-solid fa-chart-simple"></i>全站数据<span class="sub">实时</span></h3>' +
+      '<div class="grid2">' +
+        '<div class="stat"><b>' + num(st.post_total) + '</b><span>帖子总数</span></div>' +
+        '<div class="stat"><b>' + num(st.comment_total) + '</b><span>评论</span></div>' +
+        '<div class="stat"><b>' + num(st.view_total) + '</b><span>总浏览</span></div>' +
+        '<div class="stat"><b>' + num(st.report_pending) + '</b><span>待处理举报</span></div>' +
+      '</div>' +
+      (plates.length ? '<div class="hint">板块分布：' + plates.map(function(x){
+        return esc(x.name) + ' ' + num(x.post_total) + ' 帖 / ' + num(x.view_total) + ' 浏览';
+      }).join(' · ') + '</div>' : '') +
+    '</div>' +
+
+    '<div class="card"><h3><i class="fa-solid fa-shield-halved"></i>待处理</h3>' +
+      '<div class="row"><div class="grow"><div class="t1">发帖先审后发</div><div class="t2">开启后普通用户发帖要人工过一遍</div></div>' +
+        '<label class="sw"><input type="checkbox" ' + (auditOn ? 'checked' : '') + ' onchange="setAudit(this.checked)"><span></span></label></div>' +
+      '<div class="row"><div class="grow"><div class="t1">待审帖子</div><div class="t2">' + pendPost + ' 条等待审核</div></div>' +
+        '<button class="btn sm" onclick="goTab(\'audit\')">去审核</button></div>' +
+      '<div class="row"><div class="grow"><div class="t1">待处理举报</div><div class="t2">' + pending + ' 条等待处理</div></div>' +
+        '<button class="btn sm" onclick="goTab(\'report\')">去处理</button></div>' +
+    '</div>' +
+
+    '<div class="card"><h3><i class="fa-solid fa-bolt"></i>快捷入口</h3>' +
+      '<div class="actions">' +
+        '<button class="btn sm" onclick="goTab(\'audit\')">帖子审核</button>' +
+        '<button class="btn sm" onclick="goTab(\'user\')">用户管理</button>' +
+        '<button class="btn sm" onclick="goTab(\'plate\')">板块管理</button>' +
+        '<button class="btn sm" onclick="goTab(\'content\')">商品装扮</button>' +
+        '<button class="btn sm" onclick="goTab(\'system\')">系统设置</button>' +
+      '</div>' +
+      (IS_OWNER ? '<div class="tipbox">你是作者账号，可以添加/撤销管理员。其他管理员看不到这个入口，也不能给别人加权限。</div>' : '') +
+    '</div>' +
+    ((st.paid_post_total || st.buy_total) ? '<div class="card"><h3><i class="fa-solid fa-coins"></i>付费数据</h3><div class="grid2">' +
+      '<div class="stat"><b>' + num(st.paid_post_total) + '</b><span>付费帖</span></div>' +
+      '<div class="stat"><b>' + num(st.buy_total) + '</b><span>成交笔数</span></div>' +
+      '<div class="stat"><b>' + num(st.coin_income_total) + '</b><span>金币收入</span></div>' +
+      '<div class="stat"><b>' + num(st.history_total) + '</b><span>浏览记录</span></div>' +
+      '</div></div>' : '');
+}
+function goTab(t){
+  var b = document.querySelector('#tabs button[data-tab="' + t + '"]');
+  if (b) b.click();
+}
+async function setAudit(on){
+  var r = await api('audit_switch.php', { audit_switch: on ? 1 : 0 });
+  toast(r && r.code == 1 ? (on ? '已开启先审后发' : '已关闭先审后发') : ((r && r.msg) || '设置失败'));
+}
+
+/* ================= 审核 ================= */
+async function renderAudit(){
+  var v = $('#view');
+  v.innerHTML = '<div class="spinner"></div>';
+  var r = await api('audit_post_list.php', { status: 0, page: 1, page_size: 30 });
+  var list = (r && r.code == 1 && r.data && r.data.list) ? r.data.list : [];
+  var check = await api('audit_check.php');
+  var on = (check && check.code == 1 && check.data) ? Number(check.data.audit_switch) : 0;
+
+  var html = '<div class="card"><h3><i class="fa-solid fa-list-check"></i>待审帖子<span class="sub">' + list.length + ' 条</span></h3>' +
+    '<div class="row"><div class="grow"><div class="t1">先审后发</div><div class="t2">开关状态：' + (on ? '已开启' : '已关闭') + '</div></div>' +
+    '<label class="sw"><input type="checkbox" ' + (on ? 'checked' : '') + ' onchange="setAudit(this.checked)"><span></span></label></div>' +
+    (list.length ? '<div class="actions"><button class="btn" onclick="batchPass()">全部通过</button></div>' : '') +
+    '</div>';
+
+  if (!list.length) {
+    html += '<div class="card"><div class="empty"><i class="fa-regular fa-circle-check"></i>没有待审帖子，都处理完了</div></div>';
+  } else {
+    html += list.map(function(p){
+      return '<div class="card"><h3><i class="fa-regular fa-file-lines"></i>' + esc(p.plate_id ? ('板块 ' + p.plate_id) : '帖子') + '<span class="sub">' + ts(p.create_time) + '</span></h3>' +
+        '<div class="t1" style="font-weight:700;font-size:.9rem">' + esc(p.title || '无标题') + '</div>' +
+        '<div class="hint">' + esc(String(p.content || '').slice(0, 160)) + (String(p.content||'').length > 160 ? '…' : '') + '</div>' +
+        '<div class="t2" style="font-size:.66rem;color:var(--md-on-surface-variant);display:flex;gap:10px;flex-wrap:wrap">' +
+          '<span><i class="fa-regular fa-user"></i>' + esc(p.user_name || p.user || '') + '</span>' +
+          (p.ip_region ? '<span><i class="fa-solid fa-location-dot"></i>' + esc(p.ip_region) + '</span>' : '') +
+        '</div>' +
+        '<div class="actions">' +
+          '<button class="btn ok" onclick="passPost(' + p.post_id + ')"><i class="fa-solid fa-check"></i> 通过</button>' +
+          '<button class="btn danger" onclick="rejectPost(' + p.post_id + ')"><i class="fa-solid fa-xmark"></i> 拒绝</button>' +
+          '<button class="btn ghost" onclick="location.href=\'shared.html?post=' + p.post_id + '\'">查看</button>' +
+        '</div></div>';
+    }).join('');
+  }
+  v.innerHTML = html;
+}
+async function passPost(id){
+  var r = await api('audit_post_operate.php', { operator: U, post_id: id, audit_status: 1 });
+  toast(r && r.code == 1 ? '已通过' : ((r && r.msg) || '操作失败'));
+  if (r && r.code == 1) renderAudit();
+}
+function rejectPost(id){
+  openSheet('<h4>拒绝原因</h4>' +
+    '<div class="field"><textarea id="rejReason" placeholder="写清楚原因，作者能看到"></textarea></div>' +
+    '<div class="actions"><button class="btn danger" onclick="doReject(' + id + ')">确认拒绝</button>' +
+    '<button class="btn ghost s-cancel" onclick="closeSheet()">取消</button></div>');
+}
+async function doReject(id){
+  var reason = ($('#rejReason') && $('#rejReason').value.trim()) || '内容不符合板块规范';
+  closeSheet();
+  var r = await api('audit_post_operate.php', { operator: U, post_id: id, audit_status: 2, audit_reason: reason });
+  toast(r && r.code == 1 ? '已拒绝' : ((r && r.msg) || '操作失败'));
+  if (r && r.code == 1) renderAudit();
+}
+async function batchPass(){
+  if (!confirm('把当前所有待审帖子一次性通过？')) return;
+  var r = await api('audit_batch.php', { operator: U });
+  toast(r && r.code == 1 ? '已全部通过' : ((r && r.msg) || '操作失败'));
+  renderAudit();
+}
+
+/* ================= 举报 ================= */
+async function renderReport(){
+  var v = $('#view');
+  v.innerHTML = '<div class="spinner"></div>';
+  var r = await api('report_list.php', { status: -1, page: 1, page_size: 30 });
+  var list = (r && r.code == 1 && r.data && r.data.list) ? r.data.list : [];
+  var html = '<div class="card"><h3><i class="fa-regular fa-flag"></i>举报记录<span class="sub">' + list.length + ' 条</span></h3>' +
+    '<div class="hint">举报处理可以交给管理员；删帖会走管理员的每日删除额度。</div></div>';
+  if (!list.length) {
+    html += '<div class="card"><div class="empty"><i class="fa-regular fa-face-smile"></i>暂时没有举报</div></div>';
+  } else {
+    html += list.map(function(x){
+      var st = num(x.status);
+      return '<div class="card">' +
+        '<h3><i class="fa-regular fa-flag"></i>' + esc(x.reason || '举报') +
+        '<span class="sub">' + ts(x.create_time || x.time) + '</span></h3>' +
+        '<div class="t1" style="font-weight:700;font-size:.86rem">' + esc(x.post_title || x.title || ('帖子 ' + (x.post_id || ''))) + '</div>' +
+        '<div class="t2" style="font-size:.68rem;color:var(--md-on-surface-variant);display:flex;gap:10px;flex-wrap:wrap">' +
+          '<span>举报人 ' + esc(x.user || x.report_user || '') + '</span>' +
+          '<span class="pill ' + (st === 0 ? 'wait' : 'ok') + '">' + (st === 0 ? '待处理' : '已处理') + '</span>' +
+        '</div>' +
+        (st === 0
+          ? '<div class="actions">' +
+            '<button class="btn ok" onclick="handleReport(' + x.report_id + ',1,0)">标记已处理</button>' +
+            '<button class="btn danger" onclick="handleReport(' + x.report_id + ',1,1)">处理并删帖</button>' +
+            '<button class="btn ghost" onclick="location.href=\'shared.html?post=' + x.post_id + '\'">看帖子</button></div>'
+          : '<div class="hint">' + esc(x.remark || '已处理') + '</div>') +
+        '</div>';
+    }).join('');
+  }
+  v.innerHTML = html;
+}
+async function handleReport(id, status, del){
+  var r = await api('report_operate.php', { operator: U, report_id: id, status: status, del_post: del ? 1 : 0, remark: del ? '违规，已删除' : '已处理' });
+  toast(r && r.code == 1 ? '已处理' : ((r && r.msg) || '操作失败'));
+  if (r && r.code == 1) renderReport();
+}
+
+/* ================= 用户 ================= */
+async function renderUser(kw){
+  var v = $('#view');
+  v.innerHTML = '<div class="spinner"></div>';
+  var r = await api('user_admin_list.php', { operator: U, keyword: kw || '', status: 'all', page: 1, page_size: 30 });
+  var list = (r && r.code == 1 && r.data && r.data.list) ? r.data.list : [];
+  if (r && r.code != 1) {
+    v.innerHTML = '<div class="card"><h3><i class="fa-solid fa-lock"></i>无法读取用户列表</h3><div class="hint">' + esc(r.msg || '需要全站管理员权限') + '</div></div>';
+    return;
+  }
+  var html = '<div class="card"><h3><i class="fa-solid fa-magnifying-glass"></i>搜索用户</h3>' +
+    '<div class="field"><input type="text" id="userKw" placeholder="账号或昵称" value="' + esc(kw || '') + '" onkeydown="if(event.key===\'Enter\')renderUser(this.value.trim())"></div>' +
+    '<div class="actions"><button class="btn" onclick="renderUser(document.getElementById(\'userKw\').value.trim())">搜索</button></div></div>';
+
+  if (!list.length) {
+    html += '<div class="card"><div class="empty"><i class="fa-regular fa-user"></i>没有找到用户</div></div>';
+  } else {
+    html += list.map(function(u){
+      var banned = num(u.banned) === 1;
+      var muted = num(u.muted) === 1;
+      return '<div class="card"><h3><i class="fa-regular fa-user"></i>' + esc(u.user || u.username || '') +
+        '<span class="sub">Lv.' + num(u.user_level || u.level) + '</span></h3>' +
+        '<div class="t2" style="font-size:.68rem;color:var(--md-on-surface-variant);display:flex;gap:8px;flex-wrap:wrap">' +
+          (u.name || u.nickname ? '<span>' + esc(u.name || u.nickname) + '</span>' : '') +
+          (banned ? '<span class="pill rej">已封禁</span>' : '') +
+          (muted ? '<span class="pill mute">禁言中</span>' : '') +
+          (num(u.is_verified) ? '<span class="pill ok">已认证</span>' : '') +
+        '</div>' +
+        '<div class="actions">' +
+          '<button class="btn sm ghost" onclick="openUserOps(\'' + esc(u.user || u.username || '') + '\')">操作</button>' +
+          '<button class="btn sm ghost" onclick="viewProfile(\'' + esc(u.user || u.username || '') + '\')">资料</button>' +
+          '<button class="btn sm ghost" onclick="sendNotice(\'' + esc(u.user || u.username || '') + '\')">发通知</button>' +
+        '</div></div>';
+    }).join('');
+  }
+  v.innerHTML = html;
+}
+
+function openUserOps(target){
+  openSheet('<h4>管理 ' + esc(target) + '</h4>' +
+    '<div class="field"><label>原因 / 时长（可选）</label><input id="opReason" placeholder="例如：多次发广告"></div>' +
+    '<div class="actions" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+      '<button class="btn danger" onclick="userOp(\'' + esc(target) + '\',\'ban\')">封禁</button>' +
+      '<button class="btn ok" onclick="userOp(\'' + esc(target) + '\',\'unban\')">解封</button>' +
+      '<button class="btn danger" onclick="userOp(\'' + esc(target) + '\',\'mute\')">禁言</button>' +
+      '<button class="btn ok" onclick="userOp(\'' + esc(target) + '\',\'unmute\')">解除禁言</button>' +
+      '<button class="btn ghost" onclick="userOp(\'' + esc(target) + '\',\'restrict_post\')">限制发帖</button>' +
+      '<button class="btn ghost" onclick="userOp(\'' + esc(target) + '\',\'allow_post\')">恢复发帖</button>' +
+      '<button class="btn ghost" onclick="userOp(\'' + esc(target) + '\',\'restrict_comment\')">限制评论</button>' +
+      '<button class="btn ghost" onclick="userOp(\'' + esc(target) + '\',\'allow_comment\')">恢复评论</button>' +
+    '</div>' +
+    '<button class="btn ghost s-cancel" onclick="closeSheet()">取消</button>');
+}
+async function userOp(target, action){
+  var reason = ($('#opReason') && $('#opReason').value.trim()) || '';
+  closeSheet();
+  var r = await api('user_admin_control.php', { operator: U, target_user: target, action: action, reason: reason });
+  toast(r && r.code == 1 ? '操作成功' : ((r && r.msg) || '操作失败'));
+  if (r && r.code == 1) renderUser();
+}
+async function viewProfile(target){
+  var r = await api('user_admin_profile.php', { target_user: target });
+  var d = (r && r.code == 1 && r.data) ? r.data : null;
+  if (!d) { toast((r && r.msg) || '读取失败'); return; }
+  var keys = Object.keys(d);
+  openSheet('<h4>' + esc(target) + ' 的资料</h4>' +
+    '<div class="hint" style="white-space:pre-wrap;line-height:1.8">' +
+    keys.map(function(k){
+      var v = d[k];
+      if (v && typeof v === 'object') v = JSON.stringify(v);
+      return esc(k) + '：' + esc(v);
+    }).join('\n') + '</div>' +
+    '<button class="btn ghost s-cancel" onclick="closeSheet()">关闭</button>');
+}
+function sendNotice(target){
+  openSheet('<h4>给 ' + esc(target) + ' 发系统通知</h4>' +
+    '<div class="field"><textarea id="noticeText" placeholder="1～200 字"></textarea></div>' +
+    '<div class="actions"><button class="btn" onclick="doNotice(\'' + esc(target) + '\')">发送</button>' +
+    '<button class="btn ghost s-cancel" onclick="closeSheet()">取消</button></div>');
+}
+async function doNotice(target){
+  var txt = ($('#noticeText') && $('#noticeText').value.trim()) || '';
+  if (!txt) { toast('先写内容'); return; }
+  closeSheet();
+  var r = await api('admin_notify_send.php', { operator: U, target_user: target, content: txt });
+  toast(r && r.code == 1 ? '已发送' : ((r && r.msg) || '发送失败'));
+}
+
+/* ================= 板块 ================= */
+async function renderPlate(){
+  var v = $('#view');
+  v.innerHTML = '<div class="spinner"></div>';
+  var r = await api('plate_list.php', {});
+  var list = (r && r.code == 1 && r.data) ? r.data : [];
+  var html = '<div class="card"><h3><i class="fa-solid fa-layer-group"></i>板块<span class="sub">' + list.length + ' 个</span></h3>' +
+    '<div class="hint">板块会直接出现在发帖页和广场筛选栏，改完刷新就生效。</div>' +
+    '<div class="actions"><button class="btn" onclick="editPlate(0)">新建板块</button></div></div>';
+
+  html += list.map(function(p){
+    return '<div class="card"><h3><i class="fa-solid fa-layer-group"></i>' + esc(p.title) +
+      '<span class="sub">' + num(p.post_count) + ' 帖</span></h3>' +
+      '<div class="hint">' + esc(p.desc || '没有描述') + '</div>' +
+      '<div class="actions">' +
+        '<button class="btn sm ghost" onclick="editPlate(' + p.plate_id + ',\'' + esc(p.title) + '\',\'' + esc(p.desc || '') + '\')">编辑</button>' +
+        '<button class="btn sm danger" onclick="delPlate(' + p.plate_id + ')">删除</button>' +
+      '</div></div>';
+  }).join('');
+  v.innerHTML = html;
+}
+function editPlate(id, title, desc){
+  openSheet('<h4>' + (id ? '编辑板块' : '新建板块') + '</h4>' +
+    '<div class="field"><label>名称</label><input id="plateTitle" value="' + esc(title || '') + '" placeholder="不超过 20 字"></div>' +
+    '<div class="field"><label>介绍（可选）</label><textarea id="plateDesc" placeholder="一句话说明这个板块收什么">' + esc(desc || '') + '</textarea></div>' +
+    '<div class="actions"><button class="btn" onclick="savePlate(' + (id || 0) + ')">保存</button>' +
+    '<button class="btn ghost s-cancel" onclick="closeSheet()">取消</button></div>');
+}
+async function savePlate(id){
+  var title = ($('#plateTitle') && $('#plateTitle').value.trim()) || '';
+  var desc = ($('#plateDesc') && $('#plateDesc').value.trim()) || '';
+  if (!title) { toast('名称不能为空'); return; }
+  closeSheet();
+  var r = id
+    ? await api('plate_update.php', { operator: U, plate_id: id, title: title, desc: desc })
+    : await api('plate_create.php', { user: U, title: title, desc: desc });
+  toast(r && r.code == 1 ? '已保存' : ((r && r.msg) || '保存失败'));
+  if (r && r.code == 1) renderPlate();
+}
+async function delPlate(id){
+  if (!confirm('删除板块？如果板块里还有帖子，需要强制删除。')) return;
+  var r = await api('plate_delete.php', { operator: U, plate_id: id, force: 1 });
+  if (r && r.code == 1) { toast('已删除'); renderPlate(); }
+  else toast((r && r.msg) || '删除失败');
+}
+
+/* ================= 内容：商品 / 装扮 / 赠送 ================= */
+async function renderContent(){
+  var v = $('#view');
+  v.innerHTML = '<div class="spinner"></div>';
+  var pr = await api('admin_props.php', { operator: U, action: 'list' });
+  var co = await api('cosmetic_list.php', { user: U, include_off: 1, page: 1, page_size: 50 });
+  var props = (pr && pr.code == 1 && pr.data) ? (pr.data.list || pr.data) : [];
+  var cos = (co && co.code == 1 && co.data) ? (co.data.list || []) : [];
+  if (!Array.isArray(props)) props = [];
+  if (!Array.isArray(cos)) cos = [];
+
+  var html = '<div class="card"><h3><i class="fa-solid fa-gift"></i>装扮</h3>' +
+    '<div class="hint">勋章 / 称号 / 头像框，上架后用户可以在装扮页购买装备。</div></div>';
+  if (!cos.length) {
+    html += '<div class="card"><div class="empty"><i class="fa-regular fa-gem"></i>还没有装扮商品</div></div>';
+  } else {
+    html += cos.map(function(x){
+      var off = num(x.is_off) === 1 || x.status === 'off';
+      return '<div class="card"><h3><i class="fa-solid fa-medal"></i>' + esc(x.name || '装扮') +
+        '<span class="sub">' + esc(x.type || '') + ' · ' + num(x.price) + ' 金币</span></h3>' +
+        (off ? '<div class="hint"><span class="pill mute">已下架</span></div>' : '') +
+        '<div class="actions">' +
+          '<button class="btn sm ghost" onclick="cosOp(' + x.item_id + ',\'' + (off ? 'on' : 'off') + '\')">' + (off ? '上架' : '下架') + '</button>' +
+          '<button class="btn sm danger" onclick="cosDelete(' + x.item_id + ')">删除</button>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  html += '<div class="card"><h3><i class="fa-solid fa-box-open"></i>道具</h3>' +
+    '<div class="hint">置顶券、曝光卡、免审核卡这类消耗品。</div>' +
+    '<div class="actions"><button class="btn" onclick="giftUser()">赠送道具 / 金币</button></div></div>';
+  if (props.length) {
+    html += props.map(function(x){
+      return '<div class="card"><h3><i class="fa-solid fa-box"></i>' + esc(x.name || x.title || '道具') +
+        '<span class="sub">' + num(x.price) + ' 金币</span></h3>' +
+        '<div class="hint">' + esc(x.desc || x.description || '') + '</div></div>';
+    }).join('');
+  }
+  v.innerHTML = html;
+}
+async function cosOp(id, action){
+  var r = await api('cosmetic_manage.php', { operator: U, action: action, item_id: id });
+  toast(r && r.code == 1 ? '已更新' : ((r && r.msg) || '操作失败'));
+  if (r && r.code == 1) renderContent();
+}
+async function cosDelete(id){
+  if (!confirm('删除这个装扮？已拥有的用户会失去它。')) return;
+  var r = await api('cosmetic_manage.php', { operator: U, action: 'delete', item_id: id, force: 1 });
+  toast(r && r.code == 1 ? '已删除' : ((r && r.msg) || '删除失败'));
+  if (r && r.code == 1) renderContent();
+}
+function giftUser(){
+  openSheet('<h4>赠送</h4>' +
+    '<div class="field"><label>对方账号</label><input id="giftUser" placeholder="接收者账号"></div>' +
+    '<div class="field"><label>类型</label><select id="giftType" onchange="syncGift()">' +
+      '<option value="coin">金币</option><option value="vip">会员</option><option value="prop">道具</option><option value="cosmetic">装扮</option>' +
+    '</select></div>' +
+    '<div class="field"><label>数量 / ID</label><input id="giftVal" placeholder="金币数、会员天数、道具ID 或装扮ID"></div>' +
+    '<div class="actions"><button class="btn" onclick="doGift()">赠送</button>' +
+    '<button class="btn ghost s-cancel" onclick="closeSheet()">取消</button></div>');
+}
+function syncGift(){}
+async function doGift(){
+  var t = ($('#giftUser') && $('#giftUser').value.trim()) || '';
+  var type = $('#giftType').value;
+  var val = ($('#giftVal') && $('#giftVal').value.trim()) || '';
+  if (!t || !val) { toast('信息填完整'); return; }
+  var p = { target_user: t, action: type };
+  if (type === 'coin') p.coin = val;
+  else if (type === 'vip') p.vip_days = val;
+  else if (type === 'prop') { p.prop_item_id = val; p.prop_count = 1; }
+  else p.cosmetic_item_id = val;
+  closeSheet();
+  var r = await api('admin_gift.php', p);
+  toast(r && r.code == 1 ? '已赠送' : ((r && r.msg) || '赠送失败'));
+}
+
+/* ================= 系统 ================= */
+async function renderSystem(){
+  var v = $('#view');
+  v.innerHTML = '<div class="spinner"></div>';
+  var q = await api('admin_quota.php', { action: 'check' });
+  var rl = await api('admin_ratelimit.php', { action: 'check' });
+  var wm = await api('admin_watermark.php', { action: 'get' });
+  var ai = await api('admin_ai_config.php', { action: 'get' });
+  var aia = await api('admin_ai_audit_config.php', { action: 'get' });
+  var ir = await api('admin_ip_region.php', { operator: U, action: 'check' });
+
+  var qd = (q && q.code == 1 && q.data) ? q.data : {};
+  var ql = qd.limits || {};
+  var rld = (rl && rl.code == 1 && rl.data) ? rl.data : {};
+  var wmd = (wm && wm.code == 1 && wm.data) ? wm.data : {};
+  var aid = (ai && ai.code == 1 && ai.data) ? ai.data : {};
+  var aiad = (aia && aia.code == 1 && aia.data) ? aia.data : {};
+  var ird = (ir && ir.code == 1 && ir.data) ? ir.data : {};
+
+  v.innerHTML =
+  '<div class="card"><h3><i class="fa-solid fa-gauge-high"></i>管理员额度<span class="sub">按自然日计</span></h3>' +
+    '<div class="grid2">' +
+      '<div class="stat"><b>' + esc(ql.delete || 0) + '</b><span>今日删除</span></div>' +
+      '<div class="stat"><b>' + esc(ql.audit || 0) + '</b><span>今日审核</span></div>' +
+      '<div class="stat"><b>' + esc(ql.update || 0) + '</b><span>今日修改</span></div>' +
+      '<div class="stat"><b>' + esc(ql.mute || 0) + '</b><span>今日禁言</span></div>' +
+    '</div>' +
+    '<div class="field"><label>删除额度上限（0 = 不限，建议填 1）</label><input type="number" id="qDelete" value="' + esc(ql.delete !== undefined ? ql.delete : '') + '" placeholder="例如 1"></div>' +
+    '<div class="actions"><button class="btn sm" onclick="setQuota()">保存额度</button></div>' +
+    '<div class="hint">作者不受额度限制；其他管理员按这里设置的上限执行。</div>' +
+  '</div>' +
+
+  '<div class="card"><h3><i class="fa-solid fa-shield-halved"></i>接口限流</h3>' +
+    '<div class="row"><div class="grow"><div class="t1">开启限流</div><div class="t2">按用户/IP 每分钟计数，超出直接拦截</div></div>' +
+      '<label class="sw"><input type="checkbox" id="rlOn" ' + (num(rld.on) ? 'checked' : '') + '><span></span></label></div>' +
+    '<div class="field"><label>每分钟上限</label><input type="number" id="rlLimit" value="' + esc(rld.limit || 30) + '" min="1" max="600"></div>' +
+    '<div class="actions"><button class="btn sm" onclick="setRate()">保存</button></div>' +
+  '</div>' +
+
+  '<div class="card"><h3><i class="fa-solid fa-droplet"></i>图片水印</h3>' +
+    '<div class="row"><div class="grow"><div class="t1">新图加右下角水印</div><div class="t2">只影响之后上传的图片</div></div>' +
+      '<label class="sw"><input type="checkbox" id="wmOn" ' + (num(wmd.switch) ? 'checked' : '') + '><span></span></label></div>' +
+    '<div class="field"><label>水印文字</label><input type="text" id="wmText" value="' + esc(wmd.text || '') + '" placeholder="CloudNestYE"></div>' +
+    '<div class="actions"><button class="btn sm" onclick="setWm()">保存</button></div>' +
+  '</div>' +
+
+  '<div class="card"><h3><i class="fa-solid fa-robot"></i>AI 助手</h3>' +
+    '<div class="row"><div class="grow"><div class="t1">开启 AI 问答</div><div class="t2">' + (aid.api_key_set ? '密钥已配置' : '还没配置密钥') + '</div></div>' +
+      '<label class="sw"><input type="checkbox" id="aiOn" ' + (num(aid.on) ? 'checked' : '') + '><span></span></label></div>' +
+    '<div class="field"><label>接口地址</label><input type="text" id="aiUrl" value="' + esc(aid.api_url || 'https://apihub.agnes-ai.com/v1') + '"></div>' +
+    '<div class="field"><label>模型</label><input type="text" id="aiModel" value="' + esc(aid.model || 'agnes-2.5-flash') + '"></div>' +
+    '<div class="field"><label>密钥（留空保持不变）</label><input type="text" id="aiKey" value="" placeholder="' + esc(aid.api_key_masked || 'sk-...') + '"></div>' +
+    '<div class="actions"><button class="btn sm" onclick="setAI()">保存 AI 配置</button></div>' +
+  '</div>' +
+
+  '<div class="card"><h3><i class="fa-solid fa-wand-magic-sparkles"></i>AI 预审</h3>' +
+    '<div class="row"><div class="grow"><div class="t1">发帖先过 AI</div><div class="t2">没问题自动放行，有疑点留人工；调用失败一律留人工</div></div>' +
+      '<label class="sw"><input type="checkbox" id="aiAuditOn" ' + (num(aiad.on) ? 'checked' : '') + '><span></span></label></div>' +
+    '<div class="field"><label>审核提示词（可选）</label><textarea id="aiAuditPrompt" placeholder="留空用默认规则"></textarea></div>' +
+    '<div class="actions"><button class="btn sm" onclick="setAIAudit()">保存</button></div>' +
+  '</div>' +
+
+  '<div class="card"><h3><i class="fa-solid fa-location-dot"></i>IP 归属地</h3>' +
+    '<div class="row"><div class="grow"><div class="t1">隐藏管理员 IP 属地</div><div class="t2">开启后管理员发帖不显示地区</div></div>' +
+      '<label class="sw"><input type="checkbox" id="hideAdminIp" ' + (num(ird.hide_admin_ip) ? 'checked' : '') + '><span></span></label></div>' +
+    '<div class="actions"><button class="btn sm" onclick="setIpRegion()">保存</button></div>' +
+  '</div>' +
+
+  '<div class="card"><h3><i class="fa-solid fa-bullhorn"></i>广播 / 通知</h3>' +
+    '<div class="field"><label>发给单个用户</label><input type="text" id="bcUser" placeholder="账号"></div>' +
+    '<div class="field"><label>通知内容</label><textarea id="bcText" placeholder="1～200 字"></textarea></div>' +
+    '<div class="actions"><button class="btn sm" onclick="sendBc()">发送通知</button></div>' +
+  '</div>' +
+
+  '<div class="card"><h3><i class="fa-solid fa-ban"></i>IP 黑名单</h3>' +
+    '<div class="field"><label>IP 或网段</label><input type="text" id="ipVal" placeholder="1.2.3.4 或 1.2.3.0/24"></div>' +
+    '<div class="field"><label>原因</label><input type="text" id="ipReason" placeholder="可选"></div>' +
+    '<div class="actions"><button class="btn sm danger" onclick="ipOp(\'add\')">加入黑名单</button>' +
+    '<button class="btn sm ghost" onclick="ipOp(\'list\')">查看名单</button>' +
+    '<button class="btn sm ghost" onclick="ipOp(\'clear\')">清空</button></div>' +
+  '</div>' +
+
+  '<div class="card"><h3><i class="fa-solid fa-comment-slash"></i>违规词库</h3>' +
+    '<div class="field"><label>要加的词</label><input type="text" id="wordVal" placeholder="单个词"></div>' +
+    '<div class="actions"><button class="btn sm danger" onclick="wordOp(\'add\')">加入词库</button>' +
+    '<button class="btn sm ghost" onclick="wordOp(\'list\')">查看词库</button>' +
+    '<button class="btn sm ghost" onclick="wordOp(\'clear\')">清空</button></div>' +
+    '<div class="hint">命中词库的内容会直接被阻止发布。</div>' +
+  '</div>' +
+
+  (IS_OWNER
+    ? '<div class="card"><h3><i class="fa-solid fa-user-shield"></i>管理员</h3>' +
+      '<div class="hint">添加和撤销管理员挪到了顶部「管理员」页，只有作者账号能看到。普通管理员进去也看不到这一页。</div>' +
+      '<div class="actions"><button class="btn" onclick="goTab(\'admins\')">去管理员页</button></div></div>'
+    : '') +
+
+  '<div class="card"><h3><i class="fa-solid fa-key"></i>接口加密（AES）</h3>' +
+    '<div class="hint">开启后各接口返回的 data 会加密，客户端要能解密才能用。不确定就别开。</div>' +
+    '<div class="actions"><button class="btn sm ghost" onclick="aesOp(\'get\')">查看状态</button>' +
+    '<button class="btn sm danger" onclick="aesOp(\'off\')">关闭加密</button></div>' +
+  '</div>';
+
+}
+
+async function setQuota(){
+  var r = await api('admin_quota.php', { action: 'set', delete_limit: Number($('#qDelete').value) || 0 });
+  toast(r && r.code == 1 ? '已保存' : ((r && r.msg) || '保存失败'));
+}
+async function setRate(){
+  var r = await api('admin_ratelimit.php', { action: 'set', on: $('#rlOn').checked ? 1 : 0, limit: Number($('#rlLimit').value) || 30 });
+  toast(r && r.code == 1 ? '已保存' : ((r && r.msg) || '保存失败'));
+}
+async function setWm(){
+  var r = await api('admin_watermark.php', { action: 'set', switch: $('#wmOn').checked ? 1 : 0, text: $('#wmText').value });
+  toast(r && r.code == 1 ? '已保存' : ((r && r.msg) || '保存失败'));
+}
+async function setAI(){
+  var p = { action: 'set', on: $('#aiOn').checked ? 1 : 0, api_url: $('#aiUrl').value.trim(), model: $('#aiModel').value.trim() };
+  var k = $('#aiKey').value.trim();
+  if (k) p.api_key = k;
+  var r = await api('admin_ai_config.php', p);
+  toast(r && r.code == 1 ? '已保存' : ((r && r.msg) || '保存失败'));
+}
+async function setAIAudit(){
+  var p = { action: 'set', on: $('#aiAuditOn').checked ? 1 : 0 };
+  var t = $('#aiAuditPrompt').value.trim();
+  if (t) p.prompt = t;
+  var r = await api('admin_ai_audit_config.php', p);
+  toast(r && r.code == 1 ? '已保存' : ((r && r.msg) || '保存失败'));
+}
+async function setIpRegion(){
+  var r = await api('admin_ip_region.php', { operator: U, action: 'set', hide_admin_ip: $('#hideAdminIp').checked ? 1 : 0 });
+  toast(r && r.code == 1 ? '已保存' : ((r && r.msg) || '保存失败'));
+}
+async function sendBc(){
+  var t = $('#bcUser').value.trim();
+  var c = $('#bcText').value.trim();
+  if (!t || !c) { toast('账号和内容都要填'); return; }
+  var r = await api('admin_notify_send.php', { operator: U, target_user: t, content: c });
+  toast(r && r.code == 1 ? '已发送' : ((r && r.msg) || '发送失败'));
+  if (r && r.code == 1) $('#bcText').value = '';
+}
+async function ipOp(action){
+  var p = { operator: U, action: action };
+  if (action === 'add') { p.ip = $('#ipVal').value.trim(); p.reason = $('#ipReason').value.trim(); }
+  if (action === 'clear' && !confirm('清空整个 IP 黑名单？')) return;
+  var r = await api('ip_block.php', p);
+  if (action === 'list') {
+    var d = (r && r.data) || [];
+    openSheet('<h4>IP 黑名单</h4><div class="hint" style="white-space:pre-wrap">' +
+      (Array.isArray(d) && d.length ? d.map(function(x){ return esc(typeof x === 'object' ? (x.ip + '  ' + (x.reason || '')) : x); }).join('\n') : '名单是空的') +
+      '</div><button class="btn ghost s-cancel" onclick="closeSheet()">关闭</button>');
+    return;
+  }
+  toast(r && r.code == 1 ? '操作成功' : ((r && r.msg) || '操作失败'));
+}
+async function wordOp(action){
+  var p = { operator: U, action: action };
+  if (action === 'add') p.word = $('#wordVal').value.trim();
+  if (action === 'clear' && !confirm('清空整个词库？')) return;
+  var r = await api('word_block.php', p);
+  if (action === 'list') {
+    var d = (r && r.data) || {};
+    var arr = Array.isArray(d) ? d : (d.words || d.list || []);
+    openSheet('<h4>违规词库</h4><div class="hint" style="white-space:pre-wrap">' +
+      (arr.length ? arr.map(function(x){ return esc(typeof x === 'object' ? (x.word || JSON.stringify(x)) : x); }).join('、') : '词库是空的') +
+      '</div><button class="btn ghost s-cancel" onclick="closeSheet()">关闭</button>');
+    return;
+  }
+  toast(r && r.code == 1 ? '操作成功' : ((r && r.msg) || '操作失败'));
+}
+async function adminOp(kind){
+  var t = $('#adminTarget').value.trim();
+  var pid = $('#adminPlate').value;
+  if (!t) { toast('先填账号'); return; }
+  if (!confirm((kind === 'add' ? '把 ' + t + ' 设为' : '撤销 ' + t + ' 的') + (pid === '0' ? '全站管理员' : '版主') + '？')) return;
+  var file = kind === 'add' ? 'admin_add.php' : 'admin_remove.php';
+  var r = await api(file, { user: U, target_user: t, plate_id: pid });
+  toast(r && r.code == 1 ? '操作成功' : ((r && r.msg) || '操作失败'));
+  if (r && r.code == 1 && currentTab === 'admins') renderAdmins();
+}
+async function adminRemove(t){
+  if (!confirm('撤销 ' + t + ' 的管理员身份？\n撤销后对方主页的「管理」按钮会消失。\n\n注意：如果对方昵称里有 admin，撤销了他还是会以作者身份进来，得让他改昵称。')) return;
+  var r = await api('admin_remove.php', { user: U, target_user: t });
+  toast(r && r.code == 1 ? '已撤销' : ((r && r.msg) || '操作失败'));
+  if (r && r.code == 1) renderAdmins();
+}
+async function aesOp(action){
+  var r = await api('aes_switch.php', { operator: U, action: action });
+  if (action === 'get') {
+    openSheet('<h4>AES 配置</h4><div class="hint" style="white-space:pre-wrap">' +
+      esc(JSON.stringify((r && r.data) || {}, null, 1)) +
+      '</div><button class="btn ghost s-cancel" onclick="closeSheet()">关闭</button>');
+    return;
+  }
+  toast(r && r.code == 1 ? '操作成功' : ((r && r.msg) || '操作失败'));
+}
+
+/* ================= 管理员（仅作者） ================= */
+function fkList(){
+  var f = new FormData();
+  f.append('appid', API.appid); f.append('key', API.key);
+  f.append('page', '1'); f.append('page_size', '100');
+  return fetch('https://yunju.99kpk.top/API/fk_list.php', { method:'POST', body:f })
+    .then(function(r){ return r.json(); })
+    .catch(function(){ return null; });
+}
+function parseApply(txt){
+  txt = String(txt || '');
+  var m = txt.match(/账号[:：]\s*([^\s\r\n]+)/);
+  var n = txt.match(/昵称[:：]\s*([^\r\n]+)/);
+  var q = txt.match(/QQ[:：]\s*([^\s\r\n]*)/i);
+  return { account: m ? m[1].trim() : '', nick: n ? n[1].trim().slice(0, 24) : '', qq: q ? q[1].trim() : '' };
+}
+async function grantFromApply(acc){
+  if (!acc) { toast('这条申请里没有账号，手动填吧'); return; }
+  if (!confirm('把 ' + acc + ' 设为全站管理员？')) return;
+  var r = await api('admin_add.php', { user: U, target_user: acc, plate_id: 0 });
+  toast(r && r.code == 1 ? '已添加 ' + acc : ((r && r.msg) || '添加失败'));
+  if (r && r.code == 1) renderAdmins();
+}
+async function renderAdmins(){
+  if (!IS_OWNER) { goTab('home'); return; }
+  var v = $('#view');
+  v.innerHTML = '<div class="spinner"></div>';
+
+  var r = await api('admin_list.php', { page: 1, page_size: 200 });
+  var list = (r && r.code == 1 && r.data && r.data.list) ? r.data.list : [];
+  var pl = await api('plate_list.php', {});
+  var plates = (pl && pl.code == 1 && pl.data) ? pl.data : [];
+
+  var fk = await fkList();
+  var rows = (fk && (fk.list || fk.data && fk.data.list)) ? (fk.list || fk.data.list) : [];
+  var taken = {};
+  list.forEach(function(x){ taken[String(x.user)] = 1; });
+  var apps = [];
+  rows.forEach(function(x){
+    var txt = String(x.content || '');
+    if (txt.indexOf('【申请管理员】') === -1) return;
+    var pa = parseApply(txt);
+    var acc = pa.account || String(x.user || '');
+    if (!acc || taken[acc]) return;
+    if (apps.some(function(y){ return y.account === acc; })) return;
+    apps.push({ account: acc, nick: pa.nick, qq: pa.qq, time: x.time || '', text: txt, by: x.user || '' });
+  });
+
+  var html = '';
+  if (apps.length) {
+    html += '<div class="card"><h3><i class="fa-solid fa-inbox"></i>待处理申请<span class="sub">' + apps.length + ' 条</span></h3>' +
+      '<div class="hint">来自「意见反馈」，按最新排。核对一下账号再点添加。</div>' +
+      apps.map(function(a){
+        return '<div class="row"><div class="grow">' +
+          '<div class="t1">' + esc(a.account) + (a.nick ? ' · ' + esc(a.nick) : '') + '</div>' +
+          '<div class="t2"><span>' + esc(a.time) + '</span>' + (a.qq ? '<span>QQ ' + esc(a.qq) + '</span>' : '') + '</div>' +
+          '<div class="hint" style="margin-top:6px;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">' + esc(a.text.slice(0, 200)) + '</div>' +
+          '</div><button class="btn sm" onclick="grantFromApply(\'' + esc(a.account) + '\')">设为管理员</button></div>';
+      }).join('') + '</div>';
+  }
+
+  html += '<div class="card"><h3><i class="fa-solid fa-users-gear"></i>现有管理员<span class="sub">' + list.length + ' 人</span></h3>' +
+    '<div class="hint">名单决定后端接口认不认他（审核、删帖这些）。昵称里带 admin 的号前端会直接当作者级，光撤销没用，得让他改昵称。</div>';
+
+  if (!list.length) {
+    html += '<div class="empty"><i class="fa-regular fa-user"></i>还没有添加过管理员</div>';
+  } else {
+    html += list.map(function(x){
+      return '<div class="row"><div class="grow">' +
+        '<div class="t1">' + esc(x.user) + '</div>' +
+        '<div class="t2">' +
+          '<span>' + esc(x.role_name || x.plate_name || x.role || '管理员') + '</span>' +
+          (x.add_by ? '<span>由 ' + esc(x.add_by) + ' 添加</span>' : '') +
+          '<span>' + ts(x.create_time) + '</span>' +
+        '</div></div>' +
+        (OWNER_IDS.indexOf(String(x.user)) >= 0
+          ? '<span class="pill ok">作者</span>'
+          : '<button class="btn sm danger" onclick="adminRemove(\'' + esc(x.user) + '\')">撤销</button>') +
+        '</div>';
+    }).join('');
+  }
+  html += '</div>';
+
+  html += '<div class="card"><h3><i class="fa-solid fa-user-plus"></i>添加管理员</h3>' +
+    '<div class="field"><label>账号</label><input type="text" id="adminTarget" placeholder="对方注册用的账号，比如 00002"></div>' +
+    '<div class="field"><label>范围</label><select id="adminPlate"><option value="0">全站管理员</option>' +
+      plates.map(function(p){ return '<option value="' + p.plate_id + '">版主 · ' + esc(p.title) + '</option>'; }).join('') +
+    '</select></div>' +
+    '<div class="actions"><button class="btn" onclick="adminOp(\'add\')">设为管理员</button>' +
+    '<button class="btn ghost" onclick="renderAdmins()">刷新名单</button></div>' +
+    '<div class="hint">全站管理员能审帖、删帖、处理举报、管用户；版主只管自己板块的帖子。两种都加不进新管理员。</div>' +
+    '<div class="tipbox">申请会走「意见反馈」发到你这里，内容以【申请管理员】开头。看到后在下面填账号就行。想撤销就点上面那行的「撤销」。</div>' +
+    '</div>';
+
+  v.innerHTML = html;
+}
+
+/* ================= 启动 ================= */
+/* 有新的管理员申请就在标签上挂个红点，免得堆在反馈里没人看 */
+async function markApplyBadge(){
+  var fk = await fkList();
+  var rows = (fk && (fk.list || (fk.data && fk.data.list))) ? (fk.list || fk.data.list) : [];
+  var r = await api('admin_list.php', { page: 1, page_size: 200 });
+  var list = (r && r.code == 1 && r.data && r.data.list) ? r.data.list : [];
+  var taken = {};
+  list.forEach(function(x){ taken[String(x.user)] = 1; });
+  var n = 0;
+  rows.forEach(function(x){
+    var txt = String(x.content || '');
+    if (txt.indexOf('【申请管理员】') === -1) return;
+    var pa = parseApply(txt);
+    var acc = pa.account || String(x.user || '');
+    if (!acc || taken[acc]) return;
+    n++;
+  });
+  var t = document.getElementById('tabAdmins');
+  if (n > 0 && t && !t.querySelector('.dot')){
+    var s = document.createElement('span');
+    s.className = 'dot'; s.textContent = n;
+    t.appendChild(s);
+  }
+}
+
+(async function boot(){
+  if (!U) { location.replace('login.html'); return; }
+
+  /* 作者台只给作者：账号是作者的，或者昵称里带 admin（作者自己知道的暗号）。
+     其余人就算在管理员名单里，也只能去管理台，看不到这里 */
+  if (!isOwnerAccount(user) && !isAdminNickname(user)) {
+    var r = await api('admin_list.php', { page: 1, page_size: 200 });
+    var list = (r && r.code == 1 && r.data && r.data.list) ? r.data.list : [];
+    var isMod = false;
+    for (var i = 0; i < list.length; i++){
+      if (String(list[i].user) === String(U)) { isMod = true; break; }
+    }
+    location.replace(isMod ? 'mod.html' : 'index.html');
+    return;
+  }
+
+  IS_OWNER = true; IS_ADMIN = true;
+
+  var g = document.getElementById('gate');
+  if (g) g.parentNode.removeChild(g);
+  var tabAdmins = document.getElementById('tabAdmins');
+  if (tabAdmins) tabAdmins.hidden = false;
+
+  $('#who').textContent = (UNAME && UNAME !== U ? UNAME + ' · ' : '') + '作者 · 全站管理员 · ' + U;
+  renderHome();
+  markApplyBadge();
+})();
+</script>  
+    </body>
+</html>

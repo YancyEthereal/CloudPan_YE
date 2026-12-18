@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#F9F9FF">
+<title>积分商城</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{
+--md-primary:#485E8E;--md-on-primary:#FFFFFF;--md-primary-container:#D8E2FF;--md-on-primary-container:#001A41;
+--md-surface:#F9F9FF;--md-surface-container:#EDEEF7;--md-surface-container-high:#E2E3EC;
+--md-on-surface:#1A1B21;--md-on-surface-variant:#44464F;--md-outline:#757780;--md-outline-variant:#C5C6D0;
+--md-error:#B3261E;--md-error-container:#F9DEDC;--md-on-error-container:#410E0B;
+--md-gold:#F59E0B;--md-gold-container:#FEF3C7;
+--radius-xs:8px;--radius-sm:12px;--radius-md:16px;--radius-lg:28px;
+}
+html.dark-mode{
+--md-primary:#B6C5EE;--md-on-primary:#0A1B33;--md-primary-container:#2F4470;--md-on-primary-container:#D8E2FF;
+--md-surface:#121318;--md-surface-container:#1C1D24;--md-surface-container-high:#26272F;
+--md-on-surface:#E4E5EC;--md-on-surface-variant:#B9BBC6;--md-outline:#8E909A;--md-outline-variant:#3A3C45;
+--md-error:#F2B8B5;--md-error-container:#8C1D18;--md-on-error-container:#F9DEDC;
+--md-gold:#FBBF24;--md-gold-container:#3A2E0A;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-y}
+body{font-family:"Roboto","Noto Sans SC",system-ui,-apple-system,sans-serif;background:var(--md-surface);color:var(--md-on-surface);position:fixed;inset:0;padding-top:env(safe-area-inset-top)}
+.page{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:40px;z-index:10}
+.header{background:var(--md-surface-container);padding:14px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10;border-bottom:1px solid var(--md-outline-variant);padding-top:calc(14px + env(safe-area-inset-top))}
+.back-btn{width:40px;height:40px;border-radius:50%;border:none;background:transparent;color:var(--md-on-surface-variant);display:grid;place-items:center;font-size:1.1rem;cursor:pointer;transition:background .15s}
+.back-btn:active{background:var(--md-surface-container-high)}
+.header h1{font-size:1.1rem;font-weight:600;flex:1;color:var(--md-on-surface)}
+.coin-box{font-size:.85rem;font-weight:600;color:var(--md-gold);background:var(--md-gold-container);padding:8px 14px;border-radius:var(--radius-lg);display:flex;align-items:center;gap:6px}
+.search-area{padding:14px 18px 6px}
+.search-bar{display:flex;align-items:center;background:var(--md-surface-container-high);border:1.5px solid var(--md-primary);border-radius:var(--radius-lg);padding:0 14px;height:44px}
+.search-bar i{color:var(--md-primary);font-size:.9rem}
+.search-bar input{flex:1;border:none;background:transparent;padding:0 10px;font-size:.86rem;color:var(--md-on-surface);outline:none;font-family:inherit;height:100%}
+.search-bar input::placeholder{color:var(--md-on-surface-variant);opacity:.7}
+.tabs{display:flex;gap:8px;padding:10px 18px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:none;background:var(--md-surface-container);color:var(--md-on-surface-variant);padding:8px 18px;border-radius:var(--radius-lg);font-size:.8rem;font-weight:500;white-space:nowrap;cursor:pointer;font-family:inherit;transition:.15s}
+.tabs button.on{background:var(--md-primary);color:var(--md-on-primary)}
+.list{padding:10px 18px;display:flex;flex-direction:column;gap:12px}
+.item{background:var(--md-surface-container);border:none;border-radius:var(--radius-md);padding:16px;display:flex;gap:14px}
+.item img{width:84px;height:84px;border-radius:var(--radius-sm);object-fit:cover;flex:none;background:var(--md-surface-container-high)}
+.item .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.item .info h3{font-size:.95rem;font-weight:600;line-height:1.3;color:var(--md-on-surface)}
+.item .info p{font-size:.75rem;color:var(--md-on-surface-variant);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item .meta{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:6px}
+.item .price{font-size:1rem;font-weight:600;color:var(--md-gold)}
+.item .price i{font-size:.85rem;margin-right:2px}
+.item .stock{font-size:.7rem;color:var(--md-on-surface-variant)}
+.item .buy-btn{border:none;background:var(--md-primary);color:var(--md-on-primary);padding:10px 20px;border-radius:var(--radius-lg);font-size:.8rem;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:4px;font-family:inherit;transition:transform .1s}
+.item .buy-btn:active{transform:scale(.96)}
+.item .buy-btn:disabled{background:var(--md-surface-container-high);color:var(--md-on-surface-variant);cursor:not-allowed}
+.empty{text-align:center;padding:50px 20px;color:var(--md-on-surface-variant);font-size:.86rem}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#2B2F3A;color:#F5F6FA;font-size:.8rem;padding:10px 18px;border-radius:var(--radius-xs);z-index:99;display:none;max-width:86vw;text-align:center;animation:toastIn .2s ease}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+</style>
+<script>
+(function(){
+  function want(){
+    try{
+      if(/[?&]oldui=1/.test(location.search)) return true;
+      var ks=['old_ui_enabled','oldUI','old_ui','oldUi','legacy_ui','legacyUI'];
+      for(var i=0;i<ks.length;i++){
+        var v=localStorage.getItem(ks[i]);
+        if(v==='1'||v==='true'||v==='yes') return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  function paint(){
+    if(document.getElementById('old-ui-theme')) return;
+    var css='html.old-ui{--md-primary:#3FA96A;--md-on-primary:#FFFFFF;--md-primary-container:#DCF3E3;--md-on-primary-container:#0E3419;--md-surface:#F6FBF4;--md-surface-container:#EDF5EC;--md-surface-container-high:#E1EDDF;--md-on-surface:#1E2B23;--md-on-surface-variant:#5E7266;--md-outline:#7C8E83;--md-outline-variant:#D6E6D6;--md-success:#2E7D32;--md-success-container:#C8E6C9;--bg:#F6FBF4;--card:#fff;--ink:#1E2B23;--ink2:#5E7266;--line:#E4EEE4;--primary:#3FA96A;--primary-2:#E7F6EC;--primary-3:#2E8251}'
+    +'html.old-ui.dark-mode{--md-primary:#4ADE80;--md-on-primary:#08140C;--md-primary-container:#1A3625;--md-on-primary-container:#C9F0D6;--md-surface:#121A16;--md-surface-container:#1C2620;--md-surface-container-high:#243128;--md-on-surface:#E8F0EA;--md-on-surface-variant:#8C9E92;--md-outline:#7A8E82;--md-outline-variant:#2A3B31;--md-success:#4ADE80;--md-success-container:#1A3625;--bg:#121A16;--card:#1C2620;--ink:#E8F0EA;--ink2:#8C9E92;--line:#2A3B31;--primary:#4ADE80;--primary-2:#1A3625;--primary-3:#22C55E}';
+    var s=document.createElement('style');
+    s.id='old-ui-theme';
+    s.textContent=css;
+    (document.head||document.documentElement).appendChild(s);
+    document.documentElement.classList.add('old-ui');
+  }
+  window.__applyOldUI=paint;
+  if(want()) paint();
+  function fromCfg(){
+    var wc=window.webcat;
+    if(!wc||!wc.ext||!wc.ext.readFile) return;
+    wc.ext.readFile('root','/storage/emulated/0/云网盘ye/settings.json').then(function(r){
+      var o={};
+      try{o=JSON.parse((r&&r.content)||'{}')}catch(e){return}
+      var v=o.oldUI;
+      if(v===undefined) v=o.old_ui;
+      if(v===undefined) v=o.oldUi;
+      if(v===undefined) v=o.legacyUI;
+      if(v===true||v===1||v==='1'||v==='true'||v==='old') paint();
+      if(v===false||v===0||v==='0'||v==='false'){
+        var el=document.getElementById('old-ui-theme');
+        if(el) el.remove();
+        document.documentElement.classList.remove('old-ui');
+      }
+    }).catch(function(){});
+  }
+  if(window.webcat) fromCfg();
+  else{
+    var n=0,t=setInterval(function(){
+      if(window.webcat){clearInterval(t);fromCfg();}
+      else if(++n>60){clearInterval(t);}
+    },50);
+  }
+})();
+</script>
+<script src="lang.js"></script>
+</head>
+<body>
+<div class="page">
+<div class="header">
+<button class="back-btn" onclick="history.length>1?history.back():location.href='index.html'"><i class="fa-solid fa-arrow-left"></i></button>
+<h1>积分商城</h1>
+<div class="coin-box" id="myCoin"><i class="fa-solid fa-coins"></i> 加载中...</div>
+</div>
+
+<div class="search-area">
+<div class="search-bar">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input id="searchInput" placeholder="搜索商品名称..." oninput="debounceSearch()">
+</div>
+</div>
+
+<div class="tabs" id="tabs">
+<button class="on" data-type="all">全部</button>
+<button data-type="vip">VIP会员</button>
+<button data-type="text">兑换码/其他</button>
+</div>
+
+<div class="list" id="list">
+<div class="empty"><i class="fa-solid fa-spinner fa-spin"></i> 加载中...</div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CFG = { 
+  appid: '3049', 
+  key: '1794031321',
+  backstage: '3869810267', 
+  base: 'https://yuju.99kpk.top:81/api/'
+};
+const $ = s => document.querySelector(s);
+
+let allGoods = [];
+let currentType = 'all';
+let currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+if(!currentUser || !currentUser.user){
+  alert('请先登录后再访问商城');
+  location.href = 'login.html';
+}
+
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>{ el.style.display='none'; }, 2600);
+}
+
+function fixImageUrl(url) {
+    if (!url || url === 'null' || url === 'undefined') {
+        return 'https://placehold.co/100x100/F6FBF4/5E7266?text=NO+IMG';
+    }
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+        return url;
+    }
+    if (url.startsWith('//')) {
+        return 'https:' + url;
+    }
+    return 'https://yuju.99kpk.top:81/' + url.replace(/^\/+/, '');
+}
+
+async function loadUserCoin() {
+    try {
+        const fd = new FormData();
+        fd.append('appid', CFG.appid);
+        fd.append('key', CFG.key);
+        fd.append('user', currentUser.user);
+        const res = await fetch('https://yunju.99kpk.top/API/user_yhxx.php', { method: 'POST', body: fd });
+        const data = await res.json();
+        if(data.code == 1) {
+            $('#myCoin').innerHTML = '<i class="fa-solid fa-coins"></i> ' + (data.coin || 0);
+            currentUser.coin = data.coin;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        } else {
+            $('#myCoin').innerHTML = '<i class="fa-solid fa-coins"></i> 0';
+        }
+    } catch(e) {
+        $('#myCoin').innerHTML = '<i class="fa-solid fa-coins"></i> 0';
+    }
+}
+
+async function loadGoods() {
+    const list = $('#list');
+    list.innerHTML = '<div class="empty"><i class="fa-solid fa-spinner fa-spin"></i> 加载中...</div>';
+    
+    try {
+        const fd = new FormData();
+        fd.append('user', CFG.backstage);
+        fd.append('appid', CFG.appid);
+        fd.append('key', CFG.key);
+        
+        const res = await fetch(CFG.base + 'shop_api_list.php', { method: 'POST', body: fd });
+        const data = await res.json();
+        
+        if (String(data.code) === '1' && Array.isArray(data.list)) {
+            allGoods = data.list;
+            renderList();
+        } else {
+            list.innerHTML = '<div class="empty">暂无商品或加载失败</div>';
+        }
+    } catch(e) {
+        list.innerHTML = '<div class="empty">网络错误，请检查控制台</div>';
+    }
+}
+
+function renderList() {
+    const list = $('#list');
+    let filtered = allGoods;
+    
+    if (currentType !== 'all') {
+        filtered = filtered.filter(item => item.type === currentType);
+    }
+    
+    if (!filtered.length) {
+        list.innerHTML = '<div class="empty">没有找到相关商品</div>';
+        return;
+    }
+    
+    list.innerHTML = filtered.map(item => {
+        const isVip = item.type === 'vip';
+        const typeTag = isVip ? '<span style="font-size:.6rem;background:var(--md-gold-container);color:var(--md-gold);padding:2px 8px;border-radius:4px;margin-left:6px;font-weight:600">VIP</span>' : '';
+        const stock = Number(item.stock) || 0;
+        const disabled = stock <= 0 ? 'disabled' : '';
+        const btnText = stock <= 0 ? '已售罄' : '兑换';
+        const imgSrc = fixImageUrl(item.img);
+        
+        return `
+        <div class="item">
+            <img src="${imgSrc}" alt="${item.name}" onerror="this.src='https://placehold.co/100x100/F6FBF4/5E7266?text=NO+IMG'">
+            <div class="info">
+            <h3>${item.name} ${typeTag}</h3>
+            <p>${item.introduce || '暂无介绍'}</p>
+            <div class="meta">
+                <div>
+                <div class="price"><i class="fa-solid fa-coins"></i> ${item.coin}</div>
+                <div class="stock">库存: ${stock} | 已售: ${item.sold || 0}</div>
+                </div>
+                <button class="buy-btn" onclick="buyItem('${item.id}')" ${disabled}>${btnText}</button>
+            </div>
+            </div>
+        </div>
+        `;
+    }).join('');
+}
+
+async function buyItem(id) {
+    const item = allGoods.find(x => String(x.id) === String(id));
+    if (!item) return;
+    
+    if (Number(currentUser.coin) < Number(item.coin)) {
+        return toast('金币不足');
+    }
+    
+    if (!confirm(`确定消耗 ${item.coin} 金币兑换【${item.name}】吗？`)) return;
+    
+    toast('兑换中...');
+    
+    try {
+        const fd = new FormData();
+        fd.append('backstage', CFG.backstage);
+        fd.append('appid', CFG.appid);
+        fd.append('key', CFG.key);
+        fd.append('user', currentUser.user);
+        fd.append('id', id);
+        
+        const res = await fetch(CFG.base + 'shop_api_buy.php', { method: 'POST', body: fd });
+        const data = await res.json();
+        
+        if (String(data.code) === '1') {
+            toast('兑换成功！');
+            loadUserCoin();
+            loadGoods();
+            
+            if (item.type === 'vip') {
+                alert('VIP会员已为您自动开通或续费！');
+            } else {
+                alert('兑换成功！请留意邮件收取。');
+            }
+        } else {
+            toast(data.msg || '兑换失败');
+        }
+    } catch(e) {
+        toast('网络错误，请稍后重试');
+    }
+}
+
+let searchTimer = null;
+function debounceSearch() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+        const keyword = $('#searchInput').value.trim();
+        if (!keyword) {
+            allGoods = [];
+            loadGoods();
+            return;
+        }
+        
+        const list = $('#list');
+        list.innerHTML = '<div class="empty"><i class="fa-solid fa-spinner fa-spin"></i> 搜索中...</div>';
+        
+        const fd = new FormData();
+        fd.append('user', CFG.backstage);
+        fd.append('appid', CFG.appid);
+        fd.append('key', CFG.key);
+        fd.append('search', keyword);
+        
+        fetch(CFG.base + 'shop_api_search.php', { method: 'POST', body: fd })
+        .then(res => res.json())
+        .then(data => {
+            if (String(data.code) === '1' && Array.isArray(data.list)) {
+                allGoods = data.list;
+                renderList();
+            } else {
+                list.innerHTML = '<div class="empty">没有找到相关商品</div>';
+            }
+        }).catch(() => {
+            list.innerHTML = '<div class="empty">网络错误</div>';
+        });
+    }, 500);
+}
+
+document.querySelectorAll('#tabs button').forEach(btn => {
+    btn.onclick = () => {
+        document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('on'));
+        btn.classList.add('on');
+        currentType = btn.dataset.type;
+        renderList();
+    };
+});
+
+loadUserCoin();
+loadGoods();
+</script>
+</body>
+</html>
+</html>

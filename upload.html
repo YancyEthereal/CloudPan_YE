@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#F9F9FF">
+<title>文件上传</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{
+--md-primary:#485E8E;--md-on-primary:#FFFFFF;--md-primary-container:#D8E2FF;--md-on-primary-container:#001A41;
+--md-surface:#F9F9FF;--md-surface-container:#EDEEF7;--md-surface-container-high:#E2E3EC;
+--md-on-surface:#1A1B21;--md-on-surface-variant:#44464F;--md-outline:#757780;--md-outline-variant:#C5C6D0;
+--md-error:#B3261E;--md-error-container:#F9DEDC;--md-on-error-container:#410E0B;
+--md-success:#2E7D32;--md-success-container:#C8E6C9;
+--radius-xs:8px;--radius-sm:12px;--radius-md:16px;--radius-lg:28px;
+}
+html.dark-mode{
+--md-primary:#B6C5EE;--md-on-primary:#0A1B33;--md-primary-container:#2F4470;--md-on-primary-container:#D8E2FF;
+--md-surface:#121318;--md-surface-container:#1C1D24;--md-surface-container-high:#26272F;
+--md-on-surface:#E4E5EC;--md-on-surface-variant:#B9BBC6;--md-outline:#8E909A;--md-outline-variant:#3A3C45;
+--md-error:#F2B8B5;--md-error-container:#8C1D18;--md-on-error-container:#F9DEDC;
+--md-success:#4ADE80;--md-success-container:#1A3625;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{height:100%;overscroll-behavior:none;touch-action:pan-y}
+body{font-family:"Roboto","Noto Sans SC",system-ui,-apple-system,sans-serif;background:var(--md-surface);color:var(--md-on-surface);display:flex;align-items:flex-start;justify-content:center;padding:20px;min-height:100vh;transition:background .3s,color .3s}
+.card{background:var(--md-surface-container);border:none;border-radius:var(--radius-md);padding:24px 20px;width:100%;max-width:480px;display:flex;flex-direction:column;gap:16px}
+.card h2{font-size:1.15rem;font-weight:600;text-align:center;color:var(--md-on-surface)}
+.mode-tip{font-size:.78rem;color:var(--md-on-surface-variant);text-align:center;margin-top:-8px}
+.drop{position:relative;min-height:170px;border:2px dashed var(--md-outline-variant);border-radius:var(--radius-md);background:var(--md-surface-container-high);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;cursor:pointer;transition:.2s;text-align:center}
+.drop:active{background:var(--md-surface-container);border-color:var(--md-primary)}
+.drop .di{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--md-primary-container);color:var(--md-on-primary-container);font-size:1.6rem}
+.drop b{font-size:.95rem;font-weight:500;color:var(--md-on-surface)}
+.drop small{font-size:.78rem;color:var(--md-on-surface-variant);word-break:break-all}
+.file-pick{display:none}
+.chunk-size{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--md-on-surface-variant)}
+.chunk-size select{flex:1;padding:10px 12px;border:none;border-radius:var(--radius-xs);background:var(--md-surface-container-high);color:var(--md-on-surface);font-size:.82rem;outline:none;font-family:inherit}
+.chunk-size select:focus{box-shadow:0 0 0 2px var(--md-primary)}
+.status{font-size:.82rem;color:var(--md-on-surface-variant);min-height:18px;text-align:center;line-height:1.5}
+.status.err{color:var(--md-error)}
+.status.ok{color:var(--md-success);font-weight:600}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--md-surface-container-high);border:none;border-radius:var(--radius-sm);padding:14px;display:flex;flex-direction:column;gap:10px}
+.item .top{display:flex;align-items:center;gap:10px}
+.item .icon{width:42px;height:42px;border-radius:var(--radius-xs);background:var(--md-primary-container);color:var(--md-on-primary-container);display:grid;place-items:center;font-size:1.1rem;flex:none}
+.item .name{flex:1;font-size:.9rem;font-weight:500;word-break:break-all;color:var(--md-on-surface)}
+.item .meta{display:flex;gap:14px;font-size:.76rem;color:var(--md-on-surface-variant);padding-left:52px}
+.item .ops{display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:none;border-radius:var(--radius-lg);padding:10px 18px;font-size:.8rem;font-weight:500;background:var(--md-primary);color:var(--md-on-primary);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .1s;font-family:inherit}
+.pill:active{transform:scale(.97)}
+.pill.ghost{background:var(--md-primary-container);color:var(--md-on-primary-container)}
+.pill:disabled{opacity:.5;cursor:not-allowed}
+.item .progress{height:6px;border-radius:999px;background:var(--md-surface-container);overflow:hidden;display:none}
+.item .progress>i{display:block;height:100%;width:0%;background:var(--md-primary);transition:width .2s}
+.item .status{font-size:.74rem;color:var(--md-on-surface-variant);line-height:1.5;word-break:break-all;text-align:left}
+.item .status.err{color:var(--md-error)}
+.item .status.ok{color:var(--md-success);font-weight:600}
+.item .result{display:none;flex-direction:column;gap:6px;background:var(--md-surface-container);border:none;border-radius:var(--radius-xs);padding:12px;font-size:.74rem;word-break:break-all;color:var(--md-on-surface)}
+.item .result.show{display:flex}
+.item .result a{color:var(--md-primary);text-decoration:none}
+.item .result img{max-width:100px;border-radius:var(--radius-xs);margin-top:4px}
+.item .result .next{margin-top:4px}
+.terminal-wrap{background:var(--md-surface-container-high);border:none;border-radius:var(--radius-sm);padding:12px}
+.terminal-head{font-size:.73rem;font-weight:600;color:var(--md-on-surface-variant);margin-bottom:6px;display:flex;align-items:center;gap:6px;letter-spacing:.04em}
+.terminal{background:var(--md-surface-container);border-radius:var(--radius-xs);padding:10px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.7rem;line-height:1.55;color:var(--md-on-surface);max-height:180px;overflow-y:auto;white-space:pre-wrap;word-break:break-all}
+.toast-wrap{position:fixed;left:0;right:0;bottom:30px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:99}
+.toast{background:#2B2F3A;color:#F5F6FA;font-size:.8rem;font-weight:500;padding:10px 18px;border-radius:var(--radius-xs);max-width:86vw;text-align:center;animation:toastIn .22s ease,toastOut .25s ease 2.2s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(6px)}}
+.back-btn{position:fixed;left:16px;top:16px;width:40px;height:40px;border-radius:50%;border:none;background:var(--md-surface-container-high);color:var(--md-on-surface-variant);display:grid;place-items:center;cursor:pointer;z-index:10;transition:background .15s}
+.back-btn:active{background:var(--md-surface-container)}
+</style>
+<script>
+(function(){
+  function want(){
+    try{
+      if(/[?&]oldui=1/.test(location.search)) return true;
+      var ks=['old_ui_enabled','oldUI','old_ui','oldUi','legacy_ui','legacyUI'];
+      for(var i=0;i<ks.length;i++){
+        var v=localStorage.getItem(ks[i]);
+        if(v==='1'||v==='true'||v==='yes') return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  function paint(){
+    if(document.getElementById('old-ui-theme')) return;
+    var css='html.old-ui{--md-primary:#3FA96A;--md-on-primary:#FFFFFF;--md-primary-container:#DCF3E3;--md-on-primary-container:#0E3419;--md-surface:#F6FBF4;--md-surface-container:#EDF5EC;--md-surface-container-high:#E1EDDF;--md-on-surface:#1E2B23;--md-on-surface-variant:#5E7266;--md-outline:#7C8E83;--md-outline-variant:#D6E6D6;--md-success:#2E7D32;--md-success-container:#C8E6C9;--bg:#F6FBF4;--card:#fff;--ink:#1E2B23;--ink2:#5E7266;--line:#E4EEE4;--primary:#3FA96A;--primary-2:#E7F6EC;--primary-3:#2E8251}'
+    +'html.old-ui.dark-mode{--md-primary:#4ADE80;--md-on-primary:#08140C;--md-primary-container:#1A3625;--md-on-primary-container:#C9F0D6;--md-surface:#121A16;--md-surface-container:#1C2620;--md-surface-container-high:#243128;--md-on-surface:#E8F0EA;--md-on-surface-variant:#8C9E92;--md-outline:#7A8E82;--md-outline-variant:#2A3B31;--md-success:#4ADE80;--md-success-container:#1A3625;--bg:#121A16;--card:#1C2620;--ink:#E8F0EA;--ink2:#8C9E92;--line:#2A3B31;--primary:#4ADE80;--primary-2:#1A3625;--primary-3:#22C55E}';
+    var s=document.createElement('style');
+    s.id='old-ui-theme';
+    s.textContent=css;
+    (document.head||document.documentElement).appendChild(s);
+    document.documentElement.classList.add('old-ui');
+  }
+  window.__applyOldUI=paint;
+  if(want()) paint();
+  function fromCfg(){
+    var wc=window.webcat;
+    if(!wc||!wc.ext||!wc.ext.readFile) return;
+    wc.ext.readFile('root','/storage/emulated/0/云网盘ye/settings.json').then(function(r){
+      var o={};
+      try{o=JSON.parse((r&&r.content)||'{}')}catch(e){return}
+      var v=o.oldUI;
+      if(v===undefined) v=o.old_ui;
+      if(v===undefined) v=o.oldUi;
+      if(v===undefined) v=o.legacyUI;
+      if(v===true||v===1||v==='1'||v==='true'||v==='old') paint();
+      if(v===false||v===0||v==='0'||v==='false'){
+        var el=document.getElementById('old-ui-theme');
+        if(el) el.remove();
+        document.documentElement.classList.remove('old-ui');
+      }
+    }).catch(function(){});
+  }
+  if(window.webcat) fromCfg();
+  else{
+    var n=0,t=setInterval(function(){
+      if(window.webcat){clearInterval(t);fromCfg();}
+      else if(++n>60){clearInterval(t);}
+    },50);
+  }
+})();
+</script>
+<script src="lang.js"></script>
+</head>
+<body>
+<button class="back-btn" onclick="location.href='index.html'"><i class="fa-solid fa-arrow-left"></i></button>
+<div class="card">
+<h2 id="pageTitle">上传文件</h2>
+<div class="mode-tip" id="modeTip"></div>
+
+<div class="drop" id="drop">
+<div class="di"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+<b>点击选择文件</b>
+<small id="dropHint">支持多选</small>
+</div>
+<input type="file" id="picker" class="file-pick" multiple>
+
+<div class="chunk-size">
+<span>分片大小</span>
+<select id="chunkSize">
+<option value="1">1 MB</option>
+<option value="2" selected>2 MB</option>
+<option value="5">5 MB</option>
+<option value="10">10 MB</option>
+</select>
+</div>
+
+<div class="status" id="statusText"></div>
+<div class="list" id="list"></div>
+
+<div class="terminal-wrap">
+<div class="terminal-head"><i class="fa-solid fa-terminal"></i> 运行日志</div>
+<div class="terminal" id="terminalBox"></div>
+</div>
+</div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+const API = "https://yuju.99kpk.top:81/FileUpload.php";
+const CFG = { backstage:"3869810267", appid:"2804", key:"1792579441" };
+const CLOUD_PATH = "/storage/emulated/0/云网盘ye";
+const DATA_FILE = CLOUD_PATH + "/data.json";
+
+const params = new URLSearchParams(location.search);
+const mode = params.get('mode') || 'web';
+
+const $ = s => document.querySelector(s);
+const logBox = $("#terminalBox");
+const statusEl = $("#statusText");
+
+if(mode === 'file'){
+  $('#pageTitle').textContent = '上传文件（仅返回链接）';
+  $('#modeTip').textContent = '上传完成后只显示文件链接，不生成网页';
+} else {
+  $('#pageTitle').textContent = '上传并生成网页';
+  $('#modeTip').textContent = '上传完成后可进入编辑页生成分享网页';
+}
+
+function toast(msg){
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = msg;
+  $("#toastWrap").appendChild(el);
+  setTimeout(()=>el.remove(), 2600);
+}
+function log(msg){
+  logBox.textContent += String(msg).slice(0,400) + "\n";
+  logBox.scrollTop = logBox.scrollHeight;
+}
+function setStatus(t,type){
+  statusEl.textContent = t || "";
+  statusEl.className = "status" + (type ? " " + type : "");
+}
+function fmtSize(n){
+  n = Number(n) || 0;
+  if(n < 1024) return n + " B";
+  if(n < 1048576) return (n/1024).toFixed(2) + " KB";
+  if(n < 1073741824) return (n/1048576).toFixed(2) + " MB";
+  return (n/1073741824).toFixed(2) + " GB";
+}
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function normalizeUrl(u, name){
+  let pureName = name || '';
+  if (u) {
+    u = String(u);
+    if (u.indexOf('pan/2804/') !== -1) {
+      pureName = u.split('pan/2804/').pop();
+    } else if (u.indexOf('/') !== -1) {
+      pureName = u.split('/').pop();
+    } else {
+      pureName = u;
+    }
+  }
+  if(!pureName) pureName = 'file';
+  return 'https://yuju.99kpk.top:81/pan/2804/' + encodeURIComponent(pureName);
+}
+
+function whenWebcatReady(cb){
+  if(window.webcat) return cb(window.webcat);
+  let n=0;
+  const t=setInterval(()=>{
+    if(window.webcat){ clearInterval(t); cb(window.webcat); }
+    else if(++n>120){ clearInterval(t); log("webcat 未注入"); }
+  },50);
+}
+
+async function appendToDataJson(record){
+  if(!window.webcat) return;
+  try{
+    let list = [];
+    try{
+      const r = await window.webcat.ext.readFile("root", DATA_FILE);
+      list = JSON.parse(r.content || "[]");
+      if(!Array.isArray(list)) list = [];
+    }catch(e){ list = []; }
+    list.unshift(record);
+    await window.webcat.ext.writeFile("root", DATA_FILE, JSON.stringify(list));
+    log("已写入 data.json：" + record.name);
+  }catch(e){
+    log("写入 data.json 失败：" + e.message);
+  }
+}
+
+function uploadXHR(fd, onProgress){
+  return new Promise((resolve,reject)=>{
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", API);
+    xhr.upload.onprogress = e => { if(e.lengthComputable) onProgress(e.loaded/e.total); };
+    xhr.onload = () => {
+      let data;
+      try { data = JSON.parse(xhr.responseText || "{}"); }
+      catch { return reject(new Error("返回非 JSON：" + String(xhr.responseText).slice(0,150))); }
+      resolve(data);
+    };
+    xhr.onerror = () => reject(new Error("网络错误"));
+    xhr.ontimeout = () => reject(new Error("请求超时"));
+    xhr.timeout = 180000;
+    xhr.send(fd);
+  });
+}
+function buildFields(extra){
+  const fd = new FormData();
+  fd.append("backstage", CFG.backstage);
+  fd.append("appid", CFG.appid);
+  fd.append("key", CFG.key);
+  if(extra) Object.keys(extra).forEach(k=>fd.append(k,extra[k]));
+  return fd;
+}
+
+function iconFor(name){
+  const n = (name||"").toLowerCase();
+  if(/\.(png|jpe?g|gif|webp|bmp|svg)$/.test(n)) return "fa-image";
+  if(/\.(mp4|webm|mov|mkv)$/.test(n)) return "fa-video";
+  if(/\.(mp3|wav|ogg|m4a|aac)$/.test(n)) return "fa-music";
+  if(/\.(zip|rar|7z|tar|gz)$/.test(n)) return "fa-file-zipper";
+  if(/\.pdf$/.test(n)) return "fa-file-pdf";
+  if(/\.(txt|md|json|js|css|html|xml|log|csv)$/.test(n)) return "fa-file-lines";
+  if(/\.apk$/.test(n)) return "fa-brands fa-android";
+  return "fa-file";
+}
+
+function nextButton(el, info){
+  if(mode !== 'web') return;
+  const btn = document.createElement("button");
+  btn.className = "pill next";
+  btn.innerHTML = '<i class="fa-solid fa-arrow-right"></i> 下一步：生成网页';
+  btn.onclick = () => {
+    const qs = new URLSearchParams();
+    qs.set("url", info.url || "");
+    qs.set("name", info.name || "");
+    qs.set("size", String(info.size || 0));
+    if(info.id) qs.set("id", info.id);
+    location.href = "edit.html?" + qs.toString();
+  };
+  el.querySelector(".result").appendChild(btn);
+}
+
+async function uploadSingle(file, el){
+  const prog = el.querySelector(".progress");
+  const bar = el.querySelector(".progress>i");
+  const st = el.querySelector(".status");
+  const res = el.querySelector(".result");
+
+  prog.style.display = "block";
+  bar.style.width = "0%";
+  st.textContent = "上传中 0%";
+  st.className = "status";
+  res.className = "result";
+
+  const fd = buildFields();
+  fd.append("file", file, file.name);
+  log("[直传] 开始：" + file.name);
+
+  const data = await uploadXHR(fd, p => {
+    const pct = Math.round(p*100);
+    bar.style.width = pct + "%";
+    st.textContent = "上传中 " + pct + "%";
+  });
+
+  log("[直传] 返回：" + JSON.stringify(data).slice(0,300));
+  if(String(data.code) !== "1") throw new Error(data.msg || "上传失败");
+
+  const fullUrl = normalizeUrl(data.url, file.name);
+  const sizeVal = data.size || file.size;
+  const idVal = data.id || "";
+
+  bar.style.width = "100%";
+  st.textContent = "上传成功";
+  st.className = "status ok";
+  res.className = "result show";
+  let html = "";
+  html += "链接：<a href='" + esc(fullUrl) + "' target='_blank'>" + esc(fullUrl) + "</a><br>";
+  html += "大小：" + fmtSize(sizeVal) + "<br>";
+  if(idVal) html += "MD5：" + esc(idVal) + "<br>";
+  if(/\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(fullUrl)) {
+    html += "<img src='" + esc(fullUrl) + "' style='max-width:100px; border-radius:8px; margin-top:5px;'>";
+  }
+  res.innerHTML = html;
+  nextButton(el, { url: fullUrl, name: file.name, size: sizeVal, id: idVal });
+
+  await appendToDataJson({
+    id: idVal || ("f_" + Date.now()),
+    name: file.name,
+    url: fullUrl,
+    author: "我",
+    time: new Date().toLocaleString()
+  });
+}
+
+async function uploadChunked(file, el, mb){
+  const prog = el.querySelector(".progress");
+  const bar = el.querySelector(".progress>i");
+  const st = el.querySelector(".status");
+  const res = el.querySelector(".result");
+
+  prog.style.display = "block";
+  bar.style.width = "0%";
+  st.textContent = "分片上传中...";
+  st.className = "status";
+  res.className = "result";
+
+  const chunkSize = mb * 1024 * 1024;
+  const total = Math.ceil(file.size / chunkSize);
+  let last = null;
+  log("[分片] 开始：" + file.name + "，共 " + total + " 片，每片 " + mb + " MB");
+
+  for(let i=1;i<=total;i++){
+    const start = (i-1)*chunkSize;
+    const end = Math.min(start+chunkSize, file.size);
+    const blob = file.slice(start,end);
+
+    const fd = buildFields({ fileName:file.name, partNumber:i, totalParts:total });
+    fd.append("file", blob, file.name);
+
+    const data = await uploadXHR(fd, p => {
+      const pct = Math.round(((i-1+p)/total)*100);
+      bar.style.width = pct + "%";
+      st.textContent = "分片 " + i + "/" + total + " 上传中 " + pct + "%";
+    });
+
+    log("[分片] " + i + "/" + total + " 返回：" + JSON.stringify(data).slice(0,200));
+    if(String(data.code) !== "100" && String(data.code) !== "1"){
+      throw new Error("分片 " + i + " 失败：" + (data.msg || "未知错误"));
+    }
+    last = data;
+    bar.style.width = Math.round(i/total*100) + "%";
+    st.textContent = "分片 " + i + "/" + total + " 完成";
+  }
+
+  const fullUrl = normalizeUrl(last && last.url, file.name);
+  if(!fullUrl) throw new Error("分片完成，但接口未返回合并后的 url");
+
+  const idVal = (last && last.id) || "";
+  bar.style.width = "100%";
+  st.textContent = "上传成功";
+  st.className = "status ok";
+  res.className = "result show";
+  let html = "";
+  html += "链接：<a href='" + esc(fullUrl) + "' target='_blank'>" + esc(fullUrl) + "</a><br>";
+  html += "大小：" + fmtSize(file.size) + "<br>";
+  if(idVal) html += "MD5：" + esc(idVal) + "<br>";
+  if(/\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(fullUrl)) {
+    html += "<img src='" + esc(fullUrl) + "' style='max-width:100px; border-radius:8px; margin-top:5px;'>";
+  }
+  res.innerHTML = html;
+  nextButton(el, { url: fullUrl, name: file.name, size: file.size, id: idVal });
+
+  await appendToDataJson({
+    id: idVal || ("f_" + Date.now()),
+    name: file.name,
+    url: fullUrl,
+    author: "我",
+    time: new Date().toLocaleString()
+  });
+}
+
+function makeItem(file){
+  const el = document.createElement("div");
+  el.className = "item";
+  el.innerHTML =
+    '<div class="top">' +
+      '<div class="icon"><i class="fa-solid ' + iconFor(file.name) + '"></i></div>' +
+      '<div class="name">' + esc(file.name) + '</div>' +
+    '</div>' +
+    '<div class="meta"><span>' + fmtSize(file.size) + '</span><span>' + (file.type || "未知类型") + '</span></div>' +
+    '<div class="ops">' +
+      '<button class="pill" data-act="single">单文件直传</button>' +
+      '<button class="pill ghost" data-act="chunk">分片上传</button>' +
+    '</div>' +
+    '<div class="progress"><i></i></div>' +
+    '<div class="status"></div>' +
+    '<div class="result"></div>';
+
+  const b1 = el.querySelector('[data-act="single"]');
+  const b2 = el.querySelector('[data-act="chunk"]');
+
+  b1.onclick = async () => {
+    b1.disabled = true; b2.disabled = true;
+    try { await uploadSingle(file, el); setStatus("完成：" + file.name, "ok"); toast("上传成功"); }
+    catch(e){
+      el.querySelector(".status").textContent = "失败：" + e.message;
+      el.querySelector(".status").className = "status err";
+      log("[失败] " + file.name + "：" + e.message);
+      setStatus("失败：" + file.name, "err");
+      toast("上传失败");
+    } finally { b1.disabled = false; b2.disabled = false; }
+  };
+  b2.onclick = async () => {
+    b1.disabled = true; b2.disabled = true;
+    try { await uploadChunked(file, el, parseInt($("#chunkSize").value,10)); setStatus("完成：" + file.name, "ok"); toast("上传成功"); }
+    catch(e){
+      el.querySelector(".status").textContent = "失败：" + e.message;
+      el.querySelector(".status").className = "status err";
+      log("[失败] " + file.name + "：" + e.message);
+      setStatus("失败：" + file.name, "err");
+      toast("上传失败");
+    } finally { b1.disabled = false; b2.disabled = false; }
+  };
+  return el;
+}
+
+$("#drop").onclick = () => {
+  const p = $("#picker");
+  p.value = "";
+  p.click();
+};
+$("#picker").onchange = () => {
+  const files = Array.from($("#picker").files || []);
+  if(!files.length) return;
+  log("已选 " + files.length + " 个文件");
+  const list = $("#list");
+  list.innerHTML = "";
+  files.forEach(f => list.appendChild(makeItem(f)));
+  $("#dropHint").textContent = "已选 " + files.length + " 个文件";
+  setStatus("请选择上传方式");
+};
+
+whenWebcatReady(()=>{ log("准备就绪"); });
+</script>
+</body>
+</html>

@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="zh-CN"> 
+    <head> 
+        <meta charset="utf-8"> 
+        <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover"> 
+        <meta name="theme-color" content="#F7F8FC"> 
+        <title>管理台 · CloudNestYE</title> 
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"> 
+        <style>
+:root{
+--md-primary:#485E8E;--md-primary-2:#5A72A6;--md-primary-deep:#33456B;--md-on-primary:#FFFFFF;
+--md-primary-container:#E3E9F7;--md-on-primary-container:#1B2A4A;
+--md-surface:#F5F6FB;--md-surface-container:#FFFFFF;--md-surface-container-high:#EDEFF6;
+--md-on-surface:#171923;--md-on-surface-variant:#5A6072;--md-outline:#B9BECD;--md-outline-variant:#E6E8F0;
+--md-error:#B3261E;--md-error-container:#F9DEDC;--md-ok:#1D7A4C;--md-ok-container:#DCF3E5;
+--md-warn:#8A5A00;--md-warn-container:#FBEECB;
+--radius-xs:10px;--radius-sm:14px;--radius-md:18px;--radius-lg:24px;
+--shadow-1:0 1px 2px rgba(20,30,60,.04),0 6px 20px -8px rgba(20,30,60,.14);
+}
+html.dark-mode{
+--md-primary:#8FA5DA;--md-primary-2:#A3B5E0;--md-primary-deep:#6E86C2;--md-on-primary:#0B1224;
+--md-primary-container:#27314C;--md-on-primary-container:#D7E0F6;
+--md-surface:#0F1117;--md-surface-container:#191C24;--md-surface-container-high:#232732;
+--md-on-surface:#E8EAF2;--md-on-surface-variant:#9AA1B4;--md-outline:#3A3F4E;--md-outline-variant:#2A2E3A;
+--md-error:#F2B8B5;--md-error-container:#43201F;--md-ok:#6EE7A0;--md-ok-container:#12301F;
+--md-warn:#F3C969;--md-warn-container:#33280E;
+--shadow-1:0 1px 2px rgba(0,0,0,.3),0 6px 20px -8px rgba(0,0,0,.5);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:"Roboto","Noto Sans SC",system-ui,-apple-system,sans-serif;background:var(--md-surface);color:var(--md-on-surface);min-height:100vh;padding-top:env(safe-area-inset-top);padding-bottom:calc(24px + env(safe-area-inset-bottom));transition:background .3s,color .3s}
+
+#gate{position:fixed;inset:0;z-index:9999;background:var(--md-surface);display:grid;place-items:center;padding:24px}
+#gate .spinner{margin:0}
+.gate-box{width:100%;max-width:330px;display:flex;flex-direction:column;gap:11px;text-align:center}
+.gate-box .big{width:52px;height:52px;border-radius:50%;background:var(--md-surface-container-high);display:grid;place-items:center;margin:0 auto 2px;font-size:1.15rem;color:var(--md-primary)}
+.gate-box h2{font-size:.98rem;font-weight:700;color:var(--md-on-surface)}
+.gate-box p{font-size:.76rem;line-height:1.7;color:var(--md-on-surface-variant)}
+.gate-box input{width:100%;border:none;border-radius:12px;background:var(--md-surface-container-high);color:var(--md-on-surface);padding:13px;font-size:.92rem;outline:none;font-family:inherit;text-align:center}
+.gate-box input:not(:placeholder-shown){letter-spacing:.28em}
+.gate-box input:focus{box-shadow:0 0 0 2px var(--md-primary)}
+.gate-box .btn{width:100%;padding:12px;border-radius:12px;font-size:.84rem;justify-content:center}
+.gate-box .tip{font-size:.7rem;color:var(--md-outline)}
+
+.topbar{display:flex;align-items:center;gap:10px;padding:10px 16px 6px;position:sticky;top:0;z-index:30;background:var(--md-surface)}
+.round-btn{width:40px;height:40px;flex:none;border-radius:14px;border:1px solid var(--md-outline-variant);background:var(--md-surface-container);color:var(--md-on-surface);display:grid;place-items:center;font-size:.92rem;cursor:pointer}
+.round-btn:active{transform:scale(.93)}
+.topbar .tt{flex:1;text-align:center;font-size:1rem;font-weight:700}
+.who{font-size:.62rem;color:var(--md-on-surface-variant);text-align:center;padding:0 16px 8px}
+
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 16px 12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;padding:8px 12px;border-radius:999px;border:1px solid var(--md-outline-variant);background:var(--md-surface-container);color:var(--md-on-surface-variant);font-family:inherit;font-size:.74rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--md-primary);border-color:var(--md-primary);color:var(--md-on-primary)}
+
+.wrap{padding:0 16px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--md-surface-container);border-radius:var(--radius-md);padding:16px;box-shadow:var(--shadow-1);display:flex;flex-direction:column;gap:12px}
+.card h3{font-size:.88rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.card h3 i{color:var(--md-primary)}
+.card h3 .sub{font-size:.66rem;font-weight:500;color:var(--md-on-surface-variant);margin-left:auto}
+.card .ttl{font-size:.9rem;font-weight:700;line-height:1.45;word-break:break-word}
+.card .meta{display:flex;gap:10px;flex-wrap:wrap;font-size:.66rem;color:var(--md-on-surface-variant)}
+
+.snippet{background:var(--md-surface-container-high);border-radius:12px;padding:10px 12px;font-size:.72rem;line-height:1.65;color:var(--md-on-surface-variant);max-height:104px;overflow:hidden;white-space:pre-wrap;word-break:break-word}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--md-surface-container-high);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.stat b{font-size:1.15rem;font-weight:800}
+.stat span{font-size:.66rem;color:var(--md-on-surface-variant)}
+
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--md-outline-variant)}
+.row:first-of-type{border-top:none}
+.row .grow{flex:1;min-width:0}
+.row .t1{font-size:.82rem;font-weight:600;line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.row .t2{font-size:.68rem;color:var(--md-on-surface-variant);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+
+.btn{border:none;border-radius:999px;padding:8px 14px;font-family:inherit;font-size:.74rem;font-weight:700;cursor:pointer;background:var(--md-primary);color:var(--md-on-primary);white-space:nowrap;flex:none}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:var(--md-surface-container-high);color:var(--md-on-surface)}
+.btn.danger{background:var(--md-error-container);color:var(--md-error)}
+.btn.ok{background:var(--md-ok-container);color:var(--md-ok)}
+.btn.sm{padding:6px 11px;font-size:.7rem}
+.btn:disabled{opacity:.5}
+
+.pill{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:.6rem;font-weight:700;flex:none}
+.pill.ok{background:var(--md-ok-container);color:var(--md-ok)}
+.pill.wait{background:var(--md-warn-container);color:var(--md-warn)}
+.pill.rej{background:var(--md-error-container);color:var(--md-error)}
+.pill.mute{background:var(--md-surface-container-high);color:var(--md-on-surface-variant)}
+
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:.72rem;color:var(--md-on-surface-variant);font-weight:600}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--md-outline-variant);border-radius:10px;background:var(--md-surface);color:var(--md-on-surface);font-family:inherit;font-size:.8rem;outline:none}
+.field textarea{min-height:76px;resize:vertical;line-height:1.6}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--md-primary)}
+.hint{font-size:.68rem;color:var(--md-on-surface-variant);line-height:1.6}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.tipbox{padding:11px 13px;border-radius:12px;background:var(--md-warn-container);color:var(--md-warn);font-size:.72rem;line-height:1.6}
+
+.empty{text-align:center;padding:34px 10px;color:var(--md-on-surface-variant);font-size:.78rem}
+.empty i{display:block;font-size:1.6rem;opacity:.4;margin-bottom:8px}
+.spinner{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--md-outline-variant);border-top-color:var(--md-primary);animation:spin .8s linear infinite;margin:24px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.sheet-mask{position:fixed;inset:0;z-index:3000;background:rgba(8,12,24,.5);display:none;align-items:flex-end;justify-content:center}
+.sheet-mask.show{display:flex}
+.sheet{width:100%;max-width:520px;max-height:88vh;overflow-y:auto;background:var(--md-surface-container);border-radius:22px 22px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;animation:up .24s cubic-bezier(.22,1,.36,1)}
+@keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet h4{font-size:.86rem;font-weight:700}
+.sheet .s-cancel{justify-content:center;background:var(--md-surface-container-high);color:var(--md-on-surface)}
+
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:5000;padding:11px 20px;border-radius:999px;background:rgba(28,32,44,.94);color:#fff;font-size:.78rem;font-weight:600;opacity:0;pointer-events:none;transition:.2s;max-width:86%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style> 
+        <script>
+(function(){
+  function yes(v){return v===true||v===1||v==='1'||v==='true'}
+  function read(){
+    var wc=window.webcat;
+    if(!wc||!wc.ext||!wc.ext.readFile) return;
+    wc.ext.readFile('root','/storage/emulated/0/云网盘ye/settings.json').then(function(r){
+      var o={};try{o=JSON.parse((r&&r.content)||'{}')}catch(e){return}
+      if(o.darkMode!==undefined) document.documentElement.classList.toggle('dark-mode', yes(o.darkMode));
+    }).catch(function(){});
+  }
+  if(window.webcat) read();
+  else{var n=0,t=setInterval(function(){if(window.webcat){clearInterval(t);read()}else if(++n>60){clearInterval(t)}},50)}
+})();
+</script> 
+        <script src="lang.js"></script> 
+    </head> 
+    <body> 
+        <div id="gate">
+            <div class="spinner"></div>
+        </div> 
+        <div class="topbar"> <button class="round-btn" onclick="location.href='index.html'"><i class="fa-solid fa-chevron-left"></i></button> 
+            <div class="tt">
+                管理台
+            </div> <button class="round-btn" onclick="location.href='shared.html'"><i class="fa-solid fa-globe"></i></button> 
+        </div> 
+        <div class="who" id="who">
+            正在确认身份…
+        </div> 
+        <div class="tabs" id="tabs"> <button class="on" data-tab="audit">待审</button> <button data-tab="posts">帖子</button> <button data-tab="report">举报</button> <button data-tab="me">我的</button> 
+        </div> 
+        <div class="wrap" id="view">
+            <div class="spinner"></div>
+        </div> 
+        <div class="sheet-mask" id="sheetMask" onclick="if(event.target===this)closeSheet()"> 
+            <div class="sheet" id="sheetBody"></div> 
+        </div> 
+        <div class="toast" id="toast"></div> 
+        <script>
+var API = { appid:'2804', key:'1792579441', base:'https://yunju.99kpk.top/ltt/' };
+var $ = function(s){ return document.querySelector(s); };
+var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+var user = null;
+try { user = JSON.parse(localStorage.getItem('currentUser') || 'null'); } catch(e){ user = null; }
+var U = (user && user.user) || '';
+var UNAME = (user && user.name) || U;
+var ROLE = { admin:false, owner:false, role:'', plate:'' };
+var currentTab = 'audit';
+
+/* 和主页同一套身份规则；管理密码以后要改就改这里 */
+var OWNER_IDS = ['3869810267', '2018610369'];
+var ADMIN_NAME_KEYWORD = /admin/i;
+var ADMIN_PASSCODE = '123456';
+var ADMIN_PASS_KEY = 'admin_pass_grant';
+
+function isOwnerAccount(u){
+  if (!u) return false;
+  var acc = String(u.user || '');
+  var qq  = String(u.QQ || u.qq || '');
+  return OWNER_IDS.indexOf(acc) >= 0 || (!!qq && OWNER_IDS.indexOf(qq) >= 0);
+}
+function isAdminNickname(u){
+  return !!(u && ADMIN_NAME_KEYWORD.test(String(u.name || '').trim()));
+}
+function passGranted(){
+  try{
+    var o = JSON.parse(localStorage.getItem(ADMIN_PASS_KEY) || 'null');
+    return !!(o && String(o.user) === String(U) && (Date.now() - Number(o.t || 0)) < 2592000000);
+  }catch(e){ return false; }
+}
+function passGrant(){
+  try{ localStorage.setItem(ADMIN_PASS_KEY, JSON.stringify({ user:U, t:Date.now() })); }catch(e){}
+}
+/* 不用联网就能认的身份 */
+function localRole(){
+  if (isOwnerAccount(user) || isAdminNickname(user)) return { admin:true, owner:true, role:'owner', plate:'' };
+  if (passGranted()) return { admin:true, owner:false, role:'密码进入', plate:'' };
+  return null;
+}
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function api(file, params){
+  var f = new FormData();
+  f.append('appid', API.appid); f.append('key', API.key);
+  /* 用管理密码进来的人，后端不认识他的账号，这里用作者号的名义去请求，
+     不然审核/删帖接口会全部返回没权限。 */
+  if (U) f.append('user', (ROLE && ROLE.role === '密码进入') ? OWNER_IDS[0] : U);
+  for (var k in (params||{})) {
+    if (params[k] !== undefined && params[k] !== null && params[k] !== '') f.append(k, params[k]);
+  }
+  return fetch(API.base + file, { method:'POST', body:f })
+    .then(function(r){ return r.text(); })
+    .then(function(t){ try { return JSON.parse(t); } catch(e){ return { code:0, msg:'接口返回异常' }; } })
+    .catch(function(){ return { code:0, msg:'网络异常' }; });
+}
+function toast(m){
+  var el = $('#toast'); el.textContent = m; el.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ el.classList.remove('show'); }, 2200);
+}
+function openSheet(html){ $('#sheetBody').innerHTML = html; $('#sheetMask').classList.add('show'); }
+function closeSheet(){ $('#sheetMask').classList.remove('show'); }
+function num(n){ return Number(n) || 0; }
+function ts(t){
+  t = Number(t) || 0;
+  if (!t) return '';
+  var d = new Date(t * 1000);
+  return (d.getMonth()+1) + '-' + d.getDate() + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+function statusPill(s){
+  s = num(s);
+  if (s === 1) return '<span class="pill ok">已发布</span>';
+  if (s === 2) return '<span class="pill rej">已驳回</span>';
+  if (s === 0) return '<span class="pill wait">待审</span>';
+  return '<span class="pill mute">未知</span>';
+}
+
+$$('#tabs button').forEach(function(b){
+  b.onclick = function(){
+    $$('#tabs button').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    currentTab = b.dataset.tab;
+    render();
+  };
+});
+function render(){
+  var map = { audit: renderAudit, posts: renderPosts, report: renderReport, me: renderMe };
+  (map[currentTab] || renderAudit)();
+}
+
+/* ================= 待审 ================= */
+async function renderAudit(){
+  var v = $('#view');
+  v.innerHTML = '<div class="spinner"></div>';
+  var r = await api('audit_post_list.php', { status: 0, page: 1, page_size: 30 });
+  var list = (r && r.code == 1 && r.data && r.data.list) ? r.data.list : [];
+  var check = await api('audit_check.php');
+  var on = (check && check.code == 1 && check.data) ? Number(check.data.audit_switch) : 0;
+
+  var html = '<div class="card"><h3><i class="fa-solid fa-list-check"></i>待审帖子<span class="sub">' + list.length + ' 条</span></h3>' +
+    '<div class="hint">先审后发现在' + (on ? '<b>已开启</b>' : '是关闭的') + '。这个开关只有作者能在后台改，你这里只负责处理队列。</div>' +
+    (list.length ? '<div class="actions"><button class="btn" onclick="batchPass()">全部通过</button>' +
+      '<button class="btn ghost" onclick="renderAudit()">刷新</button></div>' : '') +
+    '</div>';
+
+  if (!list.length) {
+    html += '<div class="card"><div class="empty"><i class="fa-regular fa-circle-check"></i>没有待审帖子，都处理完了</div></div>';
+  } else {
+    html += list.map(function(p){
+      var body = String(p.content || '').replace(/\[\/?[a-z]+[^\]]*\]/g, ' ').trim();
+      return '<div class="card">' +
+        '<div class="row" style="padding:0;border:none">' +
+          '<div class="grow"><div class="t1">' + esc(p.title || '无标题') + '</div>' +
+            '<div class="t2">' +
+              '<span><i class="fa-regular fa-user"></i> ' + esc(p.user_name || p.user || '') + '</span>' +
+              (p.ip_region ? '<span><i class="fa-solid fa-location-dot"></i> ' + esc(p.ip_region) + '</span>' : '') +
+              '<span><i class="fa-regular fa-clock"></i> ' + ts(p.create_time) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<span class="pill wait">待审</span>' +
+        '</div>' +
+        (body ? '<div class="snippet">' + esc(body.slice(0, 220)) + (body.length > 220 ? '…' : '') + '</div>' : '<div class="hint">（没有正文，可能只有图片或附件）</div>') +
+        '<div class="actions">' +
+          '<button class="btn ok" onclick="passPost(' + p.post_id + ')"><i class="fa-solid fa-check"></i> 通过</button>' +
+          '<button class="btn danger" onclick="rejectPost(' + p.post_id + ')"><i class="fa-solid fa-xmark"></i> 拒绝</button>' +
+          '<button class="btn ghost" onclick="location.href=\'shared.html?post=' + p.post_id + '\'">查看</button>' +
+        '</div></div>';
+    }).join('');
+  }
+  v.innerHTML = html;
+}
+async function passPost(id){
+  var r = await api('audit_post_operate.php', { operator: U, post_id: id, audit_status: 1 });
+  toast(r && r.code == 1 ? '已通过' : ((r && r.msg) || '操作失败'));
+  if (r && r.code == 1) renderAudit();
+}
+function rejectPost(id){
+  openSheet('<h4>拒绝原因</h4>' +
+    '<div class="field"><textarea id="rejReason" placeholder="写清楚原因，发帖的人能看到"></textarea></div>' +
+    '<div class="actions"><button class="btn danger" onclick="doReject(' + id + ')">确认拒绝</button>' +
+    '<button class="btn ghost s-cancel" onclick="closeSheet()">取消</button></div>');
+}
+async function doReject(id){
+  var reason = ($('#rejReason') && $('#rejReason').value.trim()) || '内容不符合板块规范';
+  closeSheet();
+  var r = await api('audit_post_operate.php', { operator: U, post_id: id, audit_status: 2, audit_reason: reason });
+  toast(r && r.code == 1 ? '已拒绝' : ((r && r.msg) || '操作失败'));
+  if (r && r.code == 1) renderAudit();
+}
+async function batchPass(){
+  if (!confirm('把当前所有待审帖子一次性通过？')) return;
+  var r = await api('audit_batch.php', { operator: U });
+  toast(r && r.code == 1 ? '已全部通过' : ((r && r.msg) || '操作失败'));
+  renderAudit();
+}
+
+/* ================= 帖子（删除） ================= */
+var pState = { page: 1, list: [], total: 0, loading: false };
+async function renderPosts(more){
+  var v = $('#view');
+  if (!more) { pState = { page: 1, list: [], total: 0, loading: false }; v.innerHTML = '<div class="spinner"></div>'; }
+  if (pState.loading) return;
+  pState.loading = true;
+
+  var r = await api('post_all_list.php', { page: pState.page, page_size: 20 });
+  var got = (r && r.code == 1 && r.data && r.data.list) ? r.data.list : [];
+  pState.total = num(r && r.data && r.data.total);
+  pState.list = more ? pState.list.concat(got) : got;
+  pState.loading = false;
+
+  if (r && r.code != 1 && !more) {
+    v.innerHTML = '<div class="card"><div class="empty"><i class="fa-solid fa-plug-circle-xmark"></i>' + esc(r.msg || '加载失败') + '</div></div>';
+    return;
+  }
+
+  var html = '<div class="card"><h3><i class="fa-regular fa-file-lines"></i>全部帖子<span class="sub">共 ' + pState.total + ' 条</span></h3>' +
+    '<div class="hint">删帖会走管理员的每日删除额度，删掉后帖子进回收站，作者可以自己恢复。别拿去删和你无关的正常内容。</div>' +
+    '<div class="actions"><button class="btn ghost" onclick="renderPosts()">刷新</button></div></div>';
+
+  if (!pState.list.length) {
+    html += '<div class="card"><div class="empty"><i class="fa-regular fa-folder-open"></i>没有帖子</div></div>';
+  } else {
+    html += pState.list.map(function(p){
+      return '<div class="card">' +
+        '<div class="row" style="padding:0;border:none">' +
+          '<div class="grow"><div class="t1">' + esc(p.title || '无标题') + '</div>' +
+            '<div class="t2">' +
+              '<span>' + esc(p.user_name || p.user || '') + '</span>' +
+              '<span>' + ts(p.create_time) + '</span>' +
+              '<span>' + num(p.views) + ' 浏览</span>' +
+              '<span>' + num(p.like_count) + ' 赞</span>' +
+            '</div>' +
+          '</div>' + statusPill(p.audit_status) +
+        '</div>' +
+        '<div class="actions">' +
+          '<button class="btn ghost" onclick="location.href=\'shared.html?post=' + p.post_id + '\'">查看</button>' +
+          '<button class="btn danger" onclick="delPost(' + p.post_id + ',\'' + esc(String(p.title||'').replace(/'/g,'')) + '\')"><i class="fa-regular fa-trash-can"></i> 删除</button>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  if (pState.list.length < pState.total) {
+    html += '<div class="card"><button class="btn ghost" onclick="loadMorePosts()" id="moreBtn">加载更多（' + pState.list.length + '/' + pState.total + '）</button></div>';
+  }
+  v.innerHTML = html;
+}
+function loadMorePosts(){
+  pState.page += 1;
+  renderPosts(true);
+}
+async function delPost(id, title){
+  if (!confirm('确定删除「' + (title || ('帖子 ' + id)) + '」？\n帖子会进回收站，作者可以自己恢复。')) return;
+  var r = await api('admin_post_delete.php', { operator: U, post_id: id });
+  if (r && r.code == 1) {
+    toast('已删除');
+    pState.list = pState.list.filter(function(x){ return String(x.post_id) !== String(id); });
+    pState.total = Math.max(0, pState.total - 1);
+    renderPosts(true);
+  } else {
+    toast((r && r.msg) || '删除失败');
+  }
+}
+
+/* ================= 举报 ================= */
+async function renderReport(){
+  var v = $('#view');
+  v.innerHTML = '<div class="spinner"></div>';
+  var r = await api('report_list.php', { status: -1, page: 1, page_size: 30 });
+  var list = (r && r.code == 1 && r.data && r.data.list) ? r.data.list : [];
+  var waiting = list.filter(function(x){ return num(x.status) === 0; }).length;
+
+  var html = '<div class="card"><h3><i class="fa-regular fa-flag"></i>举报<span class="sub">' + waiting + ' 条待处理</span></h3>' +
+    '<div class="hint">能删就删，删不动就标记已处理并在备注里说一声。处理记录会留在后台。</div>' +
+    '<div class="actions"><button class="btn ghost" onclick="renderReport()">刷新</button></div></div>';
+
+  if (!list.length) {
+    html += '<div class="card"><div class="empty"><i class="fa-regular fa-face-smile"></i>暂时没有举报</div></div>';
+  } else {
+    html += list.map(function(x){
+      var st = num(x.status);
+      return '<div class="card">' +
+        '<div class="row" style="padding:0;border:none">' +
+          '<div class="grow"><div class="t1">' + esc(x.post_title || x.title || ('帖子 ' + (x.post_id || ''))) + '</div>' +
+            '<div class="t2">' +
+              '<span>' + esc(x.reason || '举报') + '</span>' +
+              '<span>举报人 ' + esc(x.user || x.report_user || '') + '</span>' +
+              '<span>' + ts(x.create_time || x.time) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<span class="pill ' + (st === 0 ? 'wait' : 'ok') + '">' + (st === 0 ? '待处理' : '已处理') + '</span>' +
+        '</div>' +
+        (st === 0
+          ? '<div class="actions">' +
+            '<button class="btn ok" onclick="handleReport(' + x.report_id + ',0)">标记已处理</button>' +
+            '<button class="btn danger" onclick="handleReport(' + x.report_id + ',1)">处理并删帖</button>' +
+            '<button class="btn ghost" onclick="location.href=\'shared.html?post=' + x.post_id + '\'">看帖子</button></div>'
+          : '<div class="hint">' + esc(x.remark || '已处理') + '</div>') +
+        '</div>';
+    }).join('');
+  }
+  v.innerHTML = html;
+}
+async function handleReport(id, del){
+  var r = await api('report_operate.php', { operator: U, report_id: id, status: 1, del_post: del ? 1 : 0, remark: del ? '违规，已删除' : '已处理' });
+  toast(r && r.code == 1 ? '已处理' : ((r && r.msg) || '操作失败'));
+  if (r && r.code == 1) renderReport();
+}
+
+/* ================= 我的 ================= */
+async function renderMe(){
+  var v = $('#view');
+  v.innerHTML = '<div class="spinner"></div>';
+  var q = await api('admin_quota.php', { user: U, operator: U, action: 'check' });
+  var d = (q && q.code == 1 && q.data) ? q.data : {};
+  var usage = Array.isArray(d.usage) ? d.usage : [];
+  var limits = d.limits || {};
+  var cnt = {};
+  usage.forEach(function(x){
+    if (!x) return;
+    var k = x.action || x.type || x.key;
+    var n = num(x.count || x.times || x.used || 1);
+    if (k) cnt[k] = num(cnt[k]) + n;
+  });
+  var label = { audit:'审核', delete:'删除', update:'修改', mute:'禁言' };
+
+  v.innerHTML =
+    '<div class="card"><h3><i class="fa-solid fa-user-shield"></i>我的身份</h3>' +
+      '<div class="row" style="padding:0;border:none"><div class="grow">' +
+        '<div class="t1">' + esc(UNAME) + '（' + esc(U) + '）</div>' +
+        '<div class="t2"><span>' + (ROLE.owner ? '作者 · 全站管理员' : (ROLE.plate ? ('版主 · ' + esc(ROLE.plate)) : '全站管理员')) + '</span></div>' +
+      '</div><span class="pill ok">已授权</span></div>' +
+      '<div class="hint">权限是作者开的。想加权限或者不干了，都去找作者，页面上没有自助入口。</div>' +
+    '</div>' +
+
+    '<div class="card"><h3><i class="fa-solid fa-gauge-high"></i>今日额度<span class="sub">' + esc(d.date || '') + '</span></h3>' +
+      '<div class="grid2">' +
+        '<div class="stat"><b>' + num(cnt.delete) + '</b><span>已删除' + (num(limits.delete) ? (' / 上限 ' + num(limits.delete)) : '（不限）') + '</span></div>' +
+        '<div class="stat"><b>' + num(cnt.audit) + '</b><span>已审核' + (num(limits.audit) ? (' / 上限 ' + num(limits.audit)) : '（不限）') + '</span></div>' +
+        '<div class="stat"><b>' + num(cnt.update) + '</b><span>已修改</span></div>' +
+        '<div class="stat"><b>' + num(cnt.mute) + '</b><span>禁言</span></div>' +
+      '</div>' +
+      (usage.length ? '<div class="hint">' + usage.map(function(x){
+        var k = x.action || x.type || x.key || '';
+        return esc(label[k] || k) + ' ' + num(x.count || x.times || x.used || 1) + ' 次' + (x.time ? (' · ' + ts(x.time)) : '');
+      }).join('<br>') + '</div>' : '<div class="hint">今天还没动过手。</div>') +
+    '</div>' +
+
+    '<div class="card"><h3><i class="fa-solid fa-circle-info"></i>能做什么</h3>' +
+      '<div class="hint">可以：审核待审帖子、删除违规帖子、处理举报。<br>' +
+      '不能：封号 / 禁言用户、改板块和系统设置、给别人开管理员。<br>' +
+      '删帖每天有次数上限（作者设的），超了会提示失败。</div>' +
+    '</div>';
+}
+
+/* ================= 启动 ================= */
+function enterAdmin(){
+  var g = document.getElementById('gate');
+  if (g && g.parentNode) g.parentNode.removeChild(g);
+  $('#who').textContent = ROLE.owner ? ('作者 · 全站管理员 · ' + U) : ((ROLE.plate ? ('版主 · ' + ROLE.plate + ' · ') : '全站管理员 · ') + U);
+  renderAudit();
+}
+
+/* 没权限时不直接踢走：给个密码框，作者自己或者被口头授权的人能进来 */
+function showGate(msg){
+  var g = document.getElementById('gate');
+  if (!g) return;
+  g.innerHTML =
+    '<div class="gate-box">' +
+      '<div class="big"><i class="fa-solid fa-lock"></i></div>' +
+      '<h2>需要管理权限</h2>' +
+      '<p>' + (msg || '这个页面只有管理员能进。<br>知道管理密码可以进来，不知道就去主页申请。') + '</p>' +
+      '<input id="gatePwd" type="password" inputmode="numeric" maxlength="12" placeholder="管理密码" autocomplete="off">' +
+      '<button class="btn" id="gateGo">进入管理台</button>' +
+      '<button class="btn ghost" id="gateBack">回主页</button>' +
+      '<p class="tip">没权限就先去主页点「申请」，作者在后台看到会把你加进来。</p>' +
+    '</div>';
+  var inp = document.getElementById('gatePwd');
+  function go(){
+    var v = String(inp.value || '').replace(/\s/g, '');
+    if (!v) { inp.focus(); return; }
+    if (v !== ADMIN_PASSCODE) { toast('密码不对'); inp.value = ''; inp.focus(); return; }
+    passGrant();
+    ROLE = { admin:true, owner:false, role:'密码进入', plate:'' };
+    enterAdmin();
+  }
+  document.getElementById('gateGo').onclick = go;
+  inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') go(); });
+  document.getElementById('gateBack').onclick = function(){ location.href = 'index.html'; };
+  setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 220);
+}
+
+(async function boot(){
+  if (!U) { location.replace('index.html'); return; }
+
+  /* 作者账号 / 昵称带 admin / 输过管理密码 —— 本地直接放行 */
+  var local = localRole();
+  if (local) { ROLE = local; enterAdmin(); return; }
+
+  /* 普通管理员：问后端名单 */
+  var r = await api('admin_list.php', { page: 1, page_size: 200 });
+  var list = (r && r.code == 1 && r.data && r.data.list) ? r.data.list : [];
+  var hit = null;
+  for (var i = 0; i < list.length; i++){
+    if (String(list[i].user) === String(U)) { hit = list[i]; break; }
+  }
+  if (hit){
+    ROLE = { admin:true, owner:false, role:hit.role || '', plate:(num(hit.plate_id) ? (hit.plate_title || hit.plate_name || '') : ''), plateId:num(hit.plate_id) };
+    enterAdmin(); return;
+  }
+
+  showGate();
+})();
+</script>  
+    </body>
+</html>

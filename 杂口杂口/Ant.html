@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bin/APK 资源提取</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f6fbf4;color:#1e2b23;padding:20px;line-height:1.6}
+.box{max-width:500px;margin:0 auto;background:#fff;padding:20px;border-radius:16px;box-shadow:0 10px 30px -12px rgba(26,70,45,.2)}
+h2{text-align:center;color:#2e8251;margin-bottom:20px;font-size:1.2rem}
+.drop-area{border:2px dashed #e4eee4;padding:30px;text-align:center;border-radius:12px;background:#f6fbf4;cursor:pointer;margin-bottom:20px;transition:.2s;color:#5e7266;font-size:.9rem}
+.drop-area:active{background:#e7f6ec;border-color:#3fa96a}
+input[type="file"]{display:none}
+button{width:100%;padding:12px;border:none;border-radius:10px;background:#3fa96a;color:#fff;font-size:1rem;font-weight:bold;cursor:pointer;margin-top:10px}
+button:disabled{background:#ccc}
+#log{background:#1e1e1e;color:#d4d4d4;font-family:monospace;padding:10px;border-radius:8px;height:250px;overflow-y:auto;font-size:.8rem;margin-top:15px;display:none}
+.success{color:#4ade80}
+.error{color:#f87171}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>Bin / APK 资源提取</h2>
+<div class="drop-area" id="dropArea">点击选择文件</div>
+<input type="file" id="fileInput" accept="*/*">
+<button id="startBtn" disabled>开始解析</button>
+<div id="log"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+<script>
+let fileBuffer=null;
+const logBox=document.getElementById('log');
+function log(msg,type=''){
+logBox.style.display='block';
+logBox.innerHTML+=`<div class="${type}">> ${msg}</div>`;
+logBox.scrollTop=logBox.scrollHeight;
+}
+document.getElementById('dropArea').onclick=()=>document.getElementById('fileInput').click();
+document.getElementById('fileInput').onchange=(e)=>{
+const file=e.target.files[0];
+if(!file)return;
+log(`已加载: ${file.name} (${(file.size/1024/1024).toFixed(2)} MB)`);
+const reader=new FileReader();
+reader.onload=(ev)=>{
+fileBuffer=ev.target.result;
+document.getElementById('startBtn').disabled=false;
+log('文件读取成功');
+};
+reader.readAsArrayBuffer(file);
+};
+document.getElementById('startBtn').onclick=async()=>{
+if(!fileBuffer)return;
+document.getElementById('startBtn').disabled=true;
+logBox.innerHTML='';
+log('开始解析...');
+let uint8=new Uint8Array(fileBuffer);
+if(uint8[0]===0x50&&uint8[1]===0x4B){
+log('检测到 ZIP/APK 格式，尝试解压...');
+try{
+const zip=new JSZip();
+const loadedZip=await zip.loadAsync(fileBuffer);
+let found=false;
+for(const filename in loadedZip.files){
+if(loadedZip.files[filename].dir)continue;
+if(filename.endsWith('.html')||filename.endsWith('.js')||filename.endsWith('.css')||filename.endsWith('.bin')){
+const content=await loadedZip.files[filename].async('uint8array');
+let text=new TextDecoder('utf-8').decode(content);
+if(text.includes('<html')||text.includes('<!DOCTYPE')||text.includes('function')||text.includes('var')){
+log(`发现明文文件: ${filename}`,'success');
+downloadFile(filename.split('/').pop(),text);
+found=true;
+}else if(filename.endsWith('.bin')){
+log(`发现 .bin 文件: ${filename}，尝试解密...`);
+await tryDecrypt(content,filename);
+found=true;
+}
+}
+}
+if(!found)log('未在压缩包内发现明文网页或可解密的 bin 文件。');
+}catch(err){
+log('解压失败: '+err.message,'error');
+}
+document.getElementById('startBtn').disabled=false;
+return;
+}
+log('检测到非压缩包格式，尝试直接解密...');
+await tryDecrypt(uint8,'output');
+document.getElementById('startBtn').disabled=false;
+};
+async function tryDecrypt(uint8,originName){
+let text=new TextDecoder('utf-8').decode(uint8);
+if(text.includes('<html')||text.includes('<!DOCTYPE')){
+log(`成功命中明文: ${originName}`,'success');
+downloadFile(originName+'.html',text);
+return;
+}
+log('尝试 Base64 解码...');
+try{
+let binary='';
+for(let i=0;i<uint8.length;i++)binary+=String.fromCharCode(uint8[i]);
+let cleanB64=binary.replace(/[^A-Za-z0-9+/=]/g,'');
+let decodedB64=atob(cleanB64);
+if(decodedB64.includes('<html')||decodedB64.includes('<!DOCTYPE')){
+log(`成功解密 Base64: ${originName}`,'success');
+downloadFile(originName+'.html',decodedB64);
+return;
+}
+}catch(e){}
+log('尝试 AES 解密...');
+const wordArray=CryptoJS.lib.WordArray.create(uint8);
+const commonKeys=["1234567890123456","webcat1234567890","abcdefghijklmnop","0123456789abcdef","wEbc4t_PaCkAg3r_"];
+for(let k of commonKeys){
+try{
+const key=CryptoJS.enc.Utf8.parse(k);
+const decrypted=CryptoJS.AES.decrypt({ciphertext:wordArray},key,{mode:CryptoJS.mode.ECB,padding:CryptoJS.pad.Pkcs7});
+const decStr=decrypted.toString(CryptoJS.enc.Utf8);
+if(decStr.includes('<html')||decStr.includes('<!DOCTYPE')){
+log(`成功解密 AES: ${originName} (Key: ${k})`,'success');
+downloadFile(originName+'.html',decStr);
+return;
+}
+}catch(e){}
+}
+log('尝试 XOR 解密...');
+const headerTarget="<!DOCTYPE";
+if(uint8.length>9){
+let keyByte=uint8[0]^headerTarget.charCodeAt(0);
+let isXORSuccess=true;
+for(let i=0;i<9;i++){
+if((uint8[i]^keyByte)!==headerTarget.charCodeAt(i)){
+isXORSuccess=false;
+break;
+}
+}
+if(isXORSuccess){
+let decXOR='';
+for(let i=0;i<uint8.length;i++)decXOR+=String.fromCharCode(uint8[i]^keyByte);
+log(`成功解密 XOR: ${originName}`,'success');
+downloadFile(originName+'.html',decXOR);
+return;
+}
+}
+log(`无法解密: ${originName}，可能使用了自定义混淆或高强度加密`,'error');
+}
+function downloadFile(filename,content){
+const blob=new Blob([content],{type:'text/html;charset=utf-8'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;
+a.download=filename;
+document.body.appendChild(a);
+a.click();
+setTimeout(()=>{
+document.body.removeChild(a);
+URL.revokeObjectURL(url);
+},100);
+}
+</script>
+</body>
+</html>

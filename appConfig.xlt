@@ -1,0 +1,21 @@
+{
+	"appName":"CloudNestYE",
+	"appPackageName":"com.cloudpanYE.app",
+	"appVersionName":"1.22",
+	"appVersionCode":28,
+	"data":{
+		"启用顶栏":false,
+		"顶栏标题":"云upload",
+		"顶栏颜色":"#99999999",
+		"横屏":false,
+		"显示状态栏":false,
+		"启用进度条":true,
+		"进度条颜色":"#B4D6F0F2",
+		"支持打开外部应用":true,
+		"提示打开外部应用":true,
+		"启动页面":"index.html"
+	},
+	"indexPages":[],
+	"extraHeaders":{},
+	"scheme":"nestye"
+}

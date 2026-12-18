@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文件上传</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+         background: #f5f6fa; margin: 0; padding: 20px; color: #222; font-size: 14px; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  .card { background: #fff; border-radius: 8px; padding: 16px;
+          box-shadow: 0 1px 6px rgba(0,0,0,.05); margin-bottom: 12px; }
+  label { display: block; font-size: 12px; color: #666; margin-bottom: 4px; }
+  input[type=text], input[type=password], select {
+    width: 100%; padding: 7px 9px; border: 1px solid #dcdcdc; border-radius: 5px;
+    font-size: 13px; outline: none; margin-bottom: 10px; background: #fff; }
+  input:focus, select:focus { border-color: #888; }
+  .row { display: flex; gap: 10px; }
+  .row > div { flex: 1; }
+  .drop { border: 1px dashed #bbb; border-radius: 6px; padding: 28px 12px;
+          text-align: center; color: #999; cursor: pointer; font-size: 13px; }
+  .drop:hover { border-color: #666; color: #555; }
+  .drop input { display: none; }
+  .bar { height: 6px; background: #eee; border-radius: 3px; margin-top: 12px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0; background: #333; transition: width .2s; }
+  .status { font-size: 12px; color: #666; margin-top: 6px; }
+  .status.err { color: #c0392b; }
+  .info { margin-top: 12px; }
+  .info .line { display: flex; padding: 6px 0; border-bottom: 1px solid #f2f2f2;
+                font-size: 13px; }
+  .info .line:last-child { border-bottom: none; }
+  .info .k { width: 80px; color: #999; flex-shrink: 0; }
+  .info .v { flex: 1; word-break: break-all; }
+  .info .v a { color: #0366d6; }
+  .thumb { max-width: 100%; max-height: 180px; border-radius: 6px; margin-top: 10px; display: block; }
+  .raw { background: #1e1e1e; color: #d4d4d4; padding: 10px; border-radius: 6px;
+         font-family: Consolas, monospace; font-size: 12px; overflow: auto;
+         max-height: 240px; margin-top: 10px; white-space: pre; }
+  .muted { color: #999; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label>后台账号</label>
+        <input type="text" id="backstage" placeholder="">
+      </div>
+      <div>
+        <label>APPID</label>
+        <input type="text" id="appid" placeholder="">
+      </div>
+    </div>
+    <label>KEY</label>
+    <input type="password" id="key" placeholder="">
+  </div>
+
+  <div class="card">
+    <div class="drop" id="drop">
+      点击选择文件，或拖拽到这里
+      <input type="file" id="fileInput">
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="status" id="status"></div>
+    <div class="info" id="info"></div>
+    <div class="raw" id="raw" style="display:none"></div>
+  </div>
+
+</div>
+
+<script>
+const API = "https://yuju.99kpk.top:81/FileUpload.php";
+const $ = id => document.getElementById(id);
+
+const drop = $("drop"), input = $("fileInput");
+const bar = $("bar"), statusEl = $("status");
+const info = $("info"), raw = $("raw");
+
+let uploading = false;
+
+function fmtSize(n) {
+  n = n || 0;
+  if (n < 1024) return n + " B";
+  if (n < 1048576) return (n / 1024).toFixed(2) + " KB";
+  if (n < 1073741824) return (n / 1048576).toFixed(2) + " MB";
+  return (n / 1073741824).toFixed(2) + " GB";
+}
+
+function setStatus(t, err) {
+  statusEl.textContent = t || "";
+  statusEl.className = "status" + (err ? " err" : "");
+}
+function setBar(p) { bar.style.width = p + "%"; }
+
+function resetUI() {
+  setBar(0); setStatus("");
+  info.innerHTML = "";
+  raw.style.display = "none";
+  raw.textContent = "";
+}
+
+function getCfg() {
+  const b = $("backstage").value.trim();
+  const a = $("appid").value.trim();
+  const k = $("key").value.trim();
+  if (!b || !a || !k) { setStatus("请先填写账号、APPID 和 KEY", true); return null; }
+  return { backstage: b, appid: a, key: k };
+}
+
+drop.onclick = () => { if (!uploading) input.click(); };
+drop.ondragover = e => { e.preventDefault(); };
+drop.ondrop = e => {
+  e.preventDefault();
+  if (uploading) return;
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+};
+input.onchange = () => {
+  if (input.files.length) handleFile(input.files[0]);
+  input.value = "";
+};
+
+async function handleFile(file) {
+  const cfg = getCfg();
+  if (!cfg) return;
+
+  uploading = true;
+  resetUI();
+  setStatus("上传中 " + file.name + " (" + fmtSize(file.size) + ")");
+
+  const fd = new FormData();
+  fd.append("backstage", cfg.backstage);
+  fd.append("appid", cfg.appid);
+  fd.append("key", cfg.key);
+  fd.append("file", file, file.name);
+
+  try {
+    const data = await xhrUpload(fd, p => {
+      setBar(Math.round(p * 100));
+      setStatus("上传中 " + Math.round(p * 100) + "%");
+    });
+    setBar(100);
+    raw.style.display = "block";
+    raw.textContent = JSON.stringify(data, null, 2);
+
+    if (data.code === 1) {
+      setStatus("上传成功");
+      renderResult(data);
+    } else {
+      setStatus("上传失败：" + (data.msg || "未知错误"), true);
+    }
+  } catch (e) {
+    setStatus("上传失败：" + e.message, true);
+  } finally {
+    uploading = false;
+  }
+}
+
+function xhrUpload(formData, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", API);
+    xhr.upload.onprogress = e => {
+      if (e.lengthComputable) onProgress(e.loaded / e.total);
+    };
+    xhr.onload = () => {
+      try { resolve(JSON.parse(xhr.responseText)); }
+      catch { reject(new Error("返回非 JSON：" + xhr.responseText.slice(0, 160))); }
+    };
+    xhr.onerror = () => reject(new Error("网络错误"));
+    xhr.send(formData);
+  });
+}
+
+function decodeB64(s) {
+  if (!s) return "";
+  try { return decodeURIComponent(escape(atob(s))); }
+  catch { return s; }
+}
+
+function line(k, v, isLink) {
+  return '<div class="line"><div class="k">' + k + '</div><div class="v">' +
+    (isLink ? '<a href="' + esc(v) + '" target="_blank" rel="noopener">' + esc(v) + '</a>' : esc(v)) +
+    '</div></div>';
+}
+
+function renderResult(d) {
+  const url = d.url || "";
+  const name = decodeB64(d.filename);
+  const isImg = /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(url);
+
+  let html = "";
+  if (url) html += line("链接", url, true);
+  if (name) html += line("文件名", name);
+  html += line("大小", fmtSize(d.size));
+  if (d.id) html += line("MD5", d.id);
+  if (d.user) html += line("用户", d.user);
+  if (isImg && url) html += '<img class="thumb" src="' + esc(url) + '" alt="">';
+  info.innerHTML = html;
+}
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+</script>
+</body>
+</html>
